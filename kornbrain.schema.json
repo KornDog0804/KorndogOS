@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "description": "Structural schema for kornbrain.json. Validated by scripts/validate-brand-data.js (a small hand-rolled validator, not full JSON Schema/ajv — keeps this dependency-free for Termux/mobile use).",
+  "type": "object",
+  "required": [
+    "_meta", "business_mission", "identity", "joey_music_profile", "voice",
+    "visual_identity", "posting_schedule", "content_formats", "website_context",
+    "data_sources", "capabilities", "approval_style", "automation_rules",
+    "data_priority", "contact"
+  ],
+  "properties": {
+    "_meta": {
+      "type": "object",
+      "required": ["name", "version", "schema_version", "last_updated"]
+    },
+    "business_mission": {
+      "type": "object",
+      "required": ["purpose", "philosophy"]
+    },
+    "identity": {
+      "type": "object",
+      "required": ["brand_name", "owner_name", "mascots", "family_context"]
+    },
+    "joey_music_profile": {
+      "type": "object",
+      "required": ["favorite_genres", "favorite_artists", "listening_style"]
+    },
+    "voice": {
+      "type": "object",
+      "required": ["profiles", "rules"]
+    },
+    "visual_identity": {
+      "type": "object",
+      "required": ["colors", "logo_assets"]
+    },
+    "posting_schedule": {
+      "type": "object",
+      "required": ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"],
+      "each_day_requires": ["id", "name", "purpose", "voice_profile"]
+    },
+    "content_formats": { "type": "object" },
+    "website_context": {
+      "type": "object",
+      "required": ["site_url", "current_features", "website_modules"]
+    },
+    "data_sources": {
+      "type": "object",
+      "required": ["platforms"]
+    },
+    "capabilities": { "type": "object" },
+    "approval_style": {
+      "type": "object",
+      "required": ["default", "never_publish_without_confirmation"]
+    },
+    "automation_rules": {
+      "type": "object",
+      "required": ["default_mode", "auto_publish", "approval_required_for"]
+    },
+    "data_priority": { "type": "array" },
+    "contact": {
+      "type": "object",
+      "required": ["email"]
+    }
+  }
+}

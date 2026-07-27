@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "description": "Structural schema for platform-state.json.",
+  "type": "object",
+  "required": ["_meta", "whatnot", "discogs", "korndog_radio"],
+  "properties": {
+    "_meta": {
+      "type": "object",
+      "required": ["name", "last_updated"]
+    },
+    "whatnot": {
+      "type": "object",
+      "required": ["as_of", "source_url"]
+    },
+    "discogs": {
+      "type": "object",
+      "required": ["as_of", "source_url"]
+    },
+    "korndog_radio": {
+      "type": "object",
+      "required": ["as_of"]
+    }
+  }
+}

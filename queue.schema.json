@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "description": "Structural schema for queue.json.",
+  "type": "object",
+  "required": ["_meta", "queued_posts"],
+  "properties": {
+    "_meta": {
+      "type": "object",
+      "required": ["name", "last_updated"]
+    },
+    "queued_posts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "feature_id", "feature_name", "target_day", "status", "created_at", "updated_at", "created_by"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "feature_name": { "type": "string", "minLength": 1 },
+          "created_at": { "type": "string", "minLength": 1 },
+          "updated_at": { "type": "string", "minLength": 1 },
+          "created_by": { "type": "string", "minLength": 1 },
+          "target_day": {
+            "type": "string",
+            "enum": ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["locked_not_yet_published", "pending", "published", "cancelled"]
+          },
+          "feature_id": {
+            "type": "string",
+            "enum": ["whats_spinning_today", "korndog_question_of_the_week", "crate_digs", "vinyl_therapy", "joeys_ear", "for_sale_friday", "quiet"]
+          }
+        }
+      }
+    }
+  }
+}

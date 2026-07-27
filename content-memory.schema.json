@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "description": "Structural schema for content-memory.json.",
+  "type": "object",
+  "required": [
+    "_meta", "recent_posts", "recent_topics_used", "recent_artists_used",
+    "recent_questions_used", "recent_products_promoted", "topics_to_avoid_for_now",
+    "minimum_repeat_windows"
+  ],
+  "properties": {
+    "_meta": {
+      "type": "object",
+      "required": ["name", "last_updated"]
+    },
+    "recent_posts": { "type": "array" },
+    "recent_topics_used": {
+      "type": "array",
+      "items": { "type": "object", "required": ["name", "last_used"] }
+    },
+    "recent_artists_used": {
+      "type": "array",
+      "items": { "type": "object", "required": ["name", "last_used"] }
+    },
+    "recent_questions_used": {
+      "type": "array",
+      "items": { "type": "object", "required": ["name", "last_used"] }
+    },
+    "recent_products_promoted": {
+      "type": "array",
+      "items": { "type": "object", "required": ["name", "last_used"] }
+    },
+    "topics_to_avoid_for_now": { "type": "array" },
+    "minimum_repeat_windows": {
+      "type": "object",
+      "required": ["same_song_days", "same_question_days", "same_product_days", "same_opening_line_days"]
+    }
+  }
+}

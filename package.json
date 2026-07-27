@@ -1,0 +1,12 @@
+{
+  "name": "korndog-broadcast-booth",
+  "version": "2.0.0",
+  "private": true,
+  "description": "KornDog Records Broadcast Booth — live content pipeline (weekly-theme + suggest-topic core libs, Netlify Functions, approval UI)",
+  "scripts": {
+    "test": "node tests/run-tests.js",
+    "validate:brand": "node scripts/validate-brand-data.js",
+    "theme": "node scripts/weekly-theme.js",
+    "suggest": "node scripts/suggest-topic.js"
+  }
+}

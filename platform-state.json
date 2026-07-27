@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "name": "KornDog Platform State",
+    "description": "Fast-changing numbers and live status that would go stale if baked into kornbrain.json. Broadcast Booth should fetch this (or the live source directly) at generation time rather than trusting old snapshots — never announce a follower count or 'now playing' station from memory.",
+    "last_updated": "2026-07-26",
+    "staleness_warning": "Every field below has an as_of date. If a field's as_of is more than ~7 days old when Broadcast Booth runs, prefer re-fetching the live source over trusting this file."
+  },
+
+  "whatnot": {
+    "rating": "5.0 (35 reviews)",
+    "sold": 90,
+    "followers": 307,
+    "as_of": "2026-07-26",
+    "source_url": "https://www.whatnot.com/user/korndog0804"
+  },
+
+  "discogs": {
+    "in_collection": 339,
+    "in_wantlist": 237,
+    "seller_rating": "100.0%",
+    "as_of": "2026-07-26",
+    "source_url": "https://www.discogs.com/user/korndog0804"
+  },
+
+  "korndog_radio": {
+    "current_station": null,
+    "current_station_note": "Was 'Southern Rock 105.9 FM' format as of 2026-07-26, but this changes — do not hardcode. Fetch live once korndog_radio_now_playing endpoint (see kornbrain.json data_sources) is wired up. Until then, do not claim a specific station is playing without checking the site directly.",
+    "as_of": "2026-07-26"
+  }
+}

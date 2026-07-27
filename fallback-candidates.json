@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "name": "KornDog Fallback Candidates",
+    "description": "Manually verified backup candidates for Zombie Kitty's Crate Digs, used ONLY when suggest-topic.js cannot reach live Discogs data. Every entry here must be something Joey has actually confirmed — never auto-populated by a generator. Leave empty if you don't have verified backups ready; suggest-topic.js will fail cleanly (status: needs_input) rather than invent something.",
+    "last_updated": "2026-07-26"
+  },
+  "candidates": []
+}

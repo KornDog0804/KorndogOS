@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KornDog Broadcast Booth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lime: #7FD41A; --lime-dim: #5CA813; --purple: #1A0A2E; --purple-2: #241040;
+    --purple-3: #2E1654; --black: #09090B; --white: #F5F5F5; --gray: #8B8496;
+    --border: #3A2A5C; --red: #FF7A8A;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--black);
+    background-image: radial-gradient(circle at 15% 10%, rgba(127,212,26,0.06), transparent 40%),
+                       radial-gradient(circle at 85% 90%, rgba(127,212,26,0.05), transparent 45%);
+    color: var(--white); font-family: 'Space Grotesk', sans-serif; min-height: 100vh; padding-bottom: 60px;
+  }
+  header { padding: 24px 20px 18px; border-bottom: 1px solid var(--border); }
+  .eyebrow { font-family: 'Caveat', cursive; font-size: 20px; color: var(--lime); font-weight: 700; transform: rotate(-1.5deg); display: inline-block; }
+  h1 { margin: 4px 0 4px; font-size: clamp(22px, 5vw, 30px); font-weight: 700; letter-spacing: -0.02em; }
+  h1 span { color: var(--lime); }
+  .subtitle { color: var(--gray); font-size: 13.5px; max-width: 640px; }
+
+  .container { padding: 20px; max-width: 720px; margin: 0 auto; }
+
+  .booth-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+  .date-input { background: var(--purple-2); border: 1px solid var(--border); color: var(--white); padding: 8px 10px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+  .today-btn { background: transparent; border: 1px solid var(--border); color: var(--gray); padding: 8px 12px; border-radius: 6px; font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; cursor: pointer; }
+  .today-btn:hover { color: var(--white); border-color: var(--lime-dim); }
+
+  .mode-toggle { display: flex; gap: 4px; background: var(--purple-2); border: 1px solid var(--border); border-radius: 8px; padding: 3px; margin-left: auto; }
+  .mode-btn { background: transparent; border: none; color: var(--gray); padding: 6px 12px; border-radius: 6px; font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .mode-btn.active[data-mode="preview"] { background: rgba(127,212,26,0.18); color: var(--lime); }
+  .mode-btn.active[data-mode="live"] { background: rgba(255,122,138,0.18); color: var(--red); }
+  .mode-note { font-size: 12px; color: var(--gray); margin-bottom: 16px; }
+
+  .card { background: #0D0614; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .card-title { font-family: 'Caveat', cursive; font-size: 20px; color: var(--lime); font-weight: 700; margin: 0 0 12px; }
+  .field-row { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font-size: 14px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .field-row:last-child { border-bottom: none; }
+  .field-label { color: var(--gray); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; padding-top: 2px; }
+  .field-value { font-weight: 500; }
+  .field-value.mono { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--lime); }
+
+  .status-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+  .status-chip.locked { background: rgba(127,212,26,0.15); color: var(--lime); border: 1px solid var(--lime-dim); }
+  .status-chip.needs { background: rgba(255,122,138,0.15); color: var(--red); border: 1px solid var(--red); }
+  .status-chip.pending { background: rgba(255,184,77,0.15); color: #FFB84D; border: 1px solid #FFB84D; }
+  .status-chip.quiet { background: rgba(139,132,150,0.15); color: var(--gray); border: 1px solid var(--border); }
+
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
+  .action-btn { background: var(--lime); color: var(--black); border: none; padding: 11px 20px; border-radius: 8px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13.5px; cursor: pointer; transition: transform 0.1s, background 0.15s; }
+  .action-btn:hover:not(:disabled) { background: #93E832; transform: translateY(-1px); }
+  .action-btn:disabled { background: var(--border); color: var(--gray); cursor: not-allowed; }
+  .action-btn.secondary { background: transparent; border: 1px solid var(--border); color: var(--white); }
+  .action-btn.secondary:hover:not(:disabled) { border-color: var(--lime-dim); color: var(--lime); }
+  .action-btn.danger { background: transparent; border: 1px solid var(--red); color: var(--red); }
+  .action-btn.danger:hover:not(:disabled) { background: rgba(255,122,138,0.1); }
+
+  .draft-grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 620px) { .draft-grid { grid-template-columns: 1fr 1fr; } }
+  .draft-card { background: #0D0614; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .draft-card h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray); margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .draft-card h3::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--lime); }
+  .draft-text { font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
+
+  .graphic-preview { background: linear-gradient(160deg, #1a0a2e, #09090B); border: 2px solid var(--lime-dim); border-radius: 12px; padding: 20px; }
+  .graphic-preview .gp-header { font-family: 'Caveat', cursive; font-weight: 700; color: var(--lime); font-size: 22px; }
+  .graphic-preview .gp-title { font-size: 24px; font-weight: 700; margin: 4px 0 12px; }
+  .gp-field { display: flex; gap: 8px; font-size: 13px; margin-bottom: 6px; }
+  .gp-field b { color: var(--lime); min-width: 90px; }
+  .gp-rating { margin-top: 10px; font-size: 13px; color: var(--gray); }
+  .gp-quote { margin-top: 14px; padding: 10px 12px; background: rgba(127,212,26,0.08); border-left: 3px solid var(--lime); font-style: italic; font-size: 13px; }
+
+  .reasoning { background: transparent; border: 1px dashed var(--border); border-radius: 10px; margin-top: 4px; }
+  .reasoning-toggle { width: 100%; text-align: left; background: transparent; border: none; color: var(--white); padding: 12px 16px; cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; font-weight: 500; }
+  .reasoning-toggle .chev { color: var(--lime); transition: transform 0.15s; }
+  .reasoning-toggle.open .chev { transform: rotate(90deg); }
+  .reasoning-body { display: none; padding: 0 16px 14px; }
+  .reasoning-body.open { display: block; }
+  .reasoning-body ul { margin: 0; padding-left: 18px; }
+  .reasoning-body li { font-size: 13px; color: var(--gray); margin-bottom: 6px; line-height: 1.4; }
+
+  .disclosure { font-size: 11.5px; color: var(--gray); background: var(--purple-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 16px; line-height: 1.5; }
+  .disclosure b { color: var(--lime); }
+  .error-box { background: rgba(255,122,138,0.1); border: 1px solid var(--red); color: var(--red); border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 10px; }
+  .loading { display: flex; align-items: center; gap: 8px; color: var(--gray); font-size: 13px; padding: 12px 0; }
+  .spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--lime); border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .revise-box { margin-top: 12px; }
+  .revise-input { width: 100%; background: var(--purple-2); border: 1px solid var(--border); border-radius: 6px; color: var(--white); padding: 8px 10px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; resize: vertical; min-height: 60px; }
+  .approved-banner { background: rgba(127,212,26,0.12); border: 1px solid var(--lime-dim); border-radius: 8px; padding: 12px 14px; font-size: 13.5px; color: var(--lime); margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="eyebrow">generate, preview, approve</span>
+  <h1>KornDog Broadcast <span>Booth</span></h1>
+  <p class="subtitle">Runs against your live repo and the real content pipeline — not embedded sample data.</p>
+</header>
+
+<div class="container">
+  <div class="booth-controls">
+    <input type="date" class="date-input" id="dateInput">
+    <button class="today-btn" id="todayBtn">Jump to today</button>
+    <div class="mode-toggle" id="modeToggle">
+      <button class="mode-btn active" data-mode="preview" id="modePreviewBtn">🟢 Preview Mode</button>
+      <button class="mode-btn" data-mode="live" id="modeLiveBtn">🔴 Live Mode</button>
+    </div>
+  </div>
+  <div class="mode-note" id="modeNote">Preview Mode: Approve shows exactly what would change, writes nothing to your repo.</div>
+  <div id="boothContent">
+    <div class="loading"><div class="spinner"></div>Loading today's post from your live repo...</div>
+  </div>
+</div>
+
+<script>
+const FUNCTIONS_BASE = '/.netlify/functions';
+
+const STATUS_LABELS = {
+  ready_from_queue: { text: 'Locked and ready', cls: 'locked' },
+  pending_queue_item: { text: 'Pending — not locked', cls: 'pending' },
+  needs_input: { text: 'Needs a topic', cls: 'needs' },
+  no_post_scheduled: { text: 'Quiet day', cls: 'quiet' },
+  recommendations_ready: { text: 'Candidates ready', cls: 'pending' },
+  locked_from_queue: { text: 'Locked and ready', cls: 'locked' },
+  not_applicable: { text: 'Not a posting day', cls: 'quiet' }
+};
+
+let state = null; // { brief, suggestion }
+let generatedDrafts = null;
+let currentMode = 'preview'; // safe default — must be explicitly switched to 'live' to write anything
+
+document.getElementById('modePreviewBtn').addEventListener('click', () => setMode('preview'));
+document.getElementById('modeLiveBtn').addEventListener('click', () => setMode('live'));
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('modePreviewBtn').classList.toggle('active', mode === 'preview');
+  document.getElementById('modeLiveBtn').classList.toggle('active', mode === 'live');
+  document.getElementById('modeNote').textContent = mode === 'preview'
+    ? 'Preview Mode: Approve shows exactly what would change, writes nothing to your repo.'
+    : '⚠️ Live Mode: Approve WILL commit to queue.json and content-memory.json in your real repo.';
+  if (generatedDrafts) renderDrafts(); // keep the Approve button label in sync with the mode
+}
+
+function isoDate(d) { return d.toISOString().slice(0, 10); }
+
+async function fetchState(dateStr) {
+  const res = await fetch(`${FUNCTIONS_BASE}/get-broadcast-state?date=${dateStr}`);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'get-broadcast-state failed');
+  return data;
+}
+
+async function loadForDate(dateStr) {
+  const container = document.getElementById('boothContent');
+  container.innerHTML = `<div class="loading"><div class="spinner"></div>Loading ${dateStr}...</div>`;
+  generatedDrafts = null;
+  try {
+    state = await fetchState(dateStr);
+    renderBooth();
+  } catch (err) {
+    container.innerHTML = `<div class="error-box">Could not load today's post: ${err.message}<br><br>Check that get-broadcast-state.js is deployed and GITHUB_REPO is set correctly in your Netlify environment variables.</div>`;
+  }
+}
+
+function renderBooth() {
+  const r = state.brief;
+  const suggestion = state.suggestion;
+  const statusInfo = STATUS_LABELS[r.status] || { text: r.status, cls: 'needs' };
+  const prettyDate = new Date(r.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const hasTopic = !!(r.queued_post && (r.queued_post.artist || r.queued_post.song));
+  const canGenerate = r.status === 'ready_from_queue' && hasTopic;
+
+  let html = `
+    <div class="card">
+      <p class="card-title">Today's Post</p>
+      <div class="field-row"><div class="field-label">Date</div><div class="field-value">${prettyDate}</div></div>
+      <div class="field-row"><div class="field-label">Feature</div><div class="field-value">${r.feature_name}</div></div>`;
+
+  if (r.queued_post && r.queued_post.artist) html += `<div class="field-row"><div class="field-label">Artist</div><div class="field-value">${r.queued_post.artist}</div></div>`;
+  if (r.queued_post && r.queued_post.song) html += `<div class="field-row"><div class="field-label">Song</div><div class="field-value">${r.queued_post.song}</div></div>`;
+
+  html += `
+      <div class="field-row"><div class="field-label">Status</div><div class="field-value"><span class="status-chip ${statusInfo.cls}">${statusInfo.text}</span></div></div>
+      <div class="field-row"><div class="field-label">Voice</div><div class="field-value mono">${r.voice_profile || '—'}</div></div>
+      <div class="field-row"><div class="field-label">Source</div><div class="field-value mono">${r.queued_post ? 'queue.json (live)' : 'posting_schedule default'}</div></div>
+    </div>`;
+
+  if (r.status === 'no_post_scheduled') {
+    html += `<div class="disclosure">${r.note}</div>`;
+  } else if (suggestion && suggestion.status === 'recommendations_ready') {
+    html += `<div class="card"><p class="card-title">Suggested topics (from suggest-topic.js, live)</p>`;
+    for (const rec of suggestion.recommendations) {
+      html += `<div class="field-row"><div class="field-label">#${rec.rank} ${rec.source === 'discogs_recent_activity' ? '(Discogs)' : '(fallback)'}</div><div class="field-value">${rec.artist} — ${rec.song_or_album}<br><span style="color:var(--gray);font-size:12px;">${rec.reason}</span></div></div>`;
+    }
+    html += `<div class="disclosure">Lock one of these in queue.json to generate copy for it.</div></div>`;
+  } else if (suggestion && suggestion.status === 'needs_input') {
+    html += `<div class="disclosure"><b>No topic available.</b> ${suggestion.reason}</div>`;
+  } else if (!hasTopic && r.status !== 'no_post_scheduled') {
+    html += `<div class="disclosure">No locked topic for this slot yet.</div>`;
+  }
+
+  if (canGenerate) {
+    html += `
+      <div class="action-row">
+        <button class="action-btn" id="genCaptionBtn">Generate Caption</button>
+        <button class="action-btn secondary" id="genGraphicBtn">Generate Graphic</button>
+      </div>
+      <div id="genStatus"></div>
+      <div id="draftsArea"></div>`;
+  }
+
+  html += `
+    <div class="reasoning">
+      <button class="reasoning-toggle" id="reasonToggle"><span>Why did it choose this?</span><span class="chev">▸</span></button>
+      <div class="reasoning-body" id="reasonBody"><ul>${r.reasoning.map(item => `<li>${item}</li>`).join('')}</ul></div>
+    </div>
+    <div class="disclosure"><b>Live:</b> this data and the reasoning above came from get-broadcast-state.js reading your actual repo, running the real weekly-theme.js / suggest-topic.js logic just now — not embedded sample data.</div>`;
+
+  document.getElementById('boothContent').innerHTML = html;
+  document.getElementById('reasonToggle').addEventListener('click', (e) => {
+    e.currentTarget.classList.toggle('open');
+    document.getElementById('reasonBody').classList.toggle('open');
+  });
+  if (canGenerate) {
+    document.getElementById('genCaptionBtn').addEventListener('click', generateCaption);
+    document.getElementById('genGraphicBtn').addEventListener('click', generateGraphic);
+  }
+}
+
+async function generateCaption() {
+  const statusEl = document.getElementById('genStatus');
+  statusEl.innerHTML = `<div class="loading"><div class="spinner"></div>Writing in ${state.brief.voice_profile} voice...</div>`;
+  try {
+    const r = state.brief; const post = r.queued_post;
+    const res = await fetch(`${FUNCTIONS_BASE}/generate-caption`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ feature_name: r.feature_name, voice_profile: r.voice_profile, artist: post.artist, song: post.song, importance: post.importance, focus_points: post.focus_points, tone: post.tone })
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'generate-caption failed');
+    generatedDrafts = generatedDrafts || {};
+    generatedDrafts.facebook = result.facebook_draft;
+    generatedDrafts.instagram = result.instagram_draft;
+    statusEl.innerHTML = '';
+    renderDrafts();
+  } catch (err) {
+    statusEl.innerHTML = `<div class="error-box">Caption generation failed: ${err.message}</div>`;
+  }
+}
+
+async function generateGraphic() {
+  const statusEl = document.getElementById('genStatus');
+  statusEl.innerHTML = `<div class="loading"><div class="spinner"></div>Building the graphic brief...</div>`;
+  try {
+    const post = state.brief.queued_post;
+    const res = await fetch(`${FUNCTIONS_BASE}/generate-graphic-brief`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ artist: post.artist, song: post.song, importance: post.importance })
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'generate-graphic-brief failed');
+    generatedDrafts = generatedDrafts || {};
+    generatedDrafts.graphic = result;
+    statusEl.innerHTML = '';
+    renderDrafts();
+  } catch (err) {
+    statusEl.innerHTML = `<div class="error-box">Graphic brief generation failed: ${err.message}</div>`;
+  }
+}
+
+function renderDrafts() {
+  const area = document.getElementById('draftsArea');
+  let html = '<div class="draft-grid">';
+  if (generatedDrafts.facebook) html += `<div class="draft-card"><h3>Facebook Draft</h3><div class="draft-text">${generatedDrafts.facebook}</div></div>`;
+  if (generatedDrafts.instagram) html += `<div class="draft-card"><h3>Instagram Draft</h3><div class="draft-text">${generatedDrafts.instagram}</div></div>`;
+  html += '</div>';
+
+  if (generatedDrafts.graphic) {
+    const g = generatedDrafts.graphic;
+    html += `<div class="draft-card" style="margin-top:14px;"><h3>Graphic Preview (brief, not a rendered image)</h3>
+      <div class="graphic-preview">
+        <div class="gp-header">KornDog Records — Artist Discovery</div>
+        <div class="gp-title">Zombie Kitty's Crate Digs</div>
+        <div class="gp-field"><b>Artist</b>${g.artist || ''}</div>
+        <div class="gp-field"><b>Start With</b>${g.start_with || ''}</div>
+        <div class="gp-field"><b>Genre</b>${g.genre || ''}</div>
+        <div class="gp-field"><b>Sounds Like</b>${g.sounds_like || ''}</div>
+        <div class="gp-rating">Kitty Rating: ${g.kitty_rating || '?'} / 10 skulls</div>
+        <div class="gp-quote">${g.quote || ''}</div>
+      </div></div>`;
+  }
+
+  if (generatedDrafts.facebook || generatedDrafts.instagram || generatedDrafts.graphic) {
+    html += `<div class="action-row" style="margin-top:16px;">
+      <button class="action-btn" id="approveBtn">${currentMode === 'preview' ? 'Preview Approve' : 'Approve (writes to repo)'}</button>
+      <button class="action-btn secondary" id="reviseBtn">Revise</button>
+      <button class="action-btn danger" id="rejectBtn">Reject</button>
+    </div><div id="reviseArea"></div><div id="approveArea"></div>`;
+  }
+  area.innerHTML = html;
+
+  const approveBtn = document.getElementById('approveBtn');
+  const reviseBtn = document.getElementById('reviseBtn');
+  const rejectBtn = document.getElementById('rejectBtn');
+  if (approveBtn) approveBtn.addEventListener('click', approveDraft);
+  if (reviseBtn) reviseBtn.addEventListener('click', showReviseBox);
+  if (rejectBtn) rejectBtn.addEventListener('click', rejectDraft);
+}
+
+function showReviseBox() {
+  document.getElementById('reviseArea').innerHTML = `
+    <div class="revise-box">
+      <textarea class="revise-input" id="reviseNote" placeholder="What should change?"></textarea>
+      <div class="action-row"><button class="action-btn secondary" id="submitReviseBtn">Regenerate with this note</button></div>
+    </div>`;
+  document.getElementById('submitReviseBtn').addEventListener('click', submitRevision);
+}
+
+async function submitRevision() {
+  const note = document.getElementById('reviseNote').value.trim();
+  const area = document.getElementById('reviseArea');
+  if (!note) { area.innerHTML += '<div class="error-box">Add a note first.</div>'; return; }
+  area.innerHTML = `<div class="loading"><div class="spinner"></div>Revising...</div>`;
+  try {
+    const r = state.brief; const post = r.queued_post;
+    const res = await fetch(`${FUNCTIONS_BASE}/generate-caption`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ feature_name: r.feature_name, voice_profile: r.voice_profile, artist: post.artist, song: post.song, revision_note: note })
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'revision failed');
+    generatedDrafts.facebook = result.facebook_draft;
+    generatedDrafts.instagram = result.instagram_draft;
+    renderDrafts();
+  } catch (err) {
+    area.innerHTML = `<div class="error-box">Revision failed: ${err.message}</div>`;
+  }
+}
+
+async function approveDraft() {
+  const area = document.getElementById('approveArea');
+  const isDryRun = currentMode === 'preview';
+  area.innerHTML = `<div class="loading"><div class="spinner"></div>${isDryRun ? 'Checking what would change (nothing will be written)...' : 'Writing to queue.json and content-memory.json...'}</div>`;
+  try {
+    const post = state.brief.queued_post;
+    const res = await fetch(`${FUNCTIONS_BASE}/approve-post`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ queueEntryId: post.id, facebook: generatedDrafts.facebook, instagram: generatedDrafts.instagram, graphicBrief: generatedDrafts.graphic, dryRun: isDryRun })
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'approve-post failed');
+
+    if (result.dryRun) {
+      area.innerHTML = `
+        <div class="approved-banner" style="border-color:var(--lime-dim);">
+          🟢 <b>Preview only — nothing was written.</b><br><br>
+          If you switched to Live Mode and approved this, here's exactly what would change:
+          <pre style="margin-top:10px;background:#0D0614;padding:10px;border-radius:6px;font-size:11.5px;overflow-x:auto;">${JSON.stringify(result.preview, null, 2)}</pre>
+        </div>`;
+    } else {
+      area.innerHTML = `<div class="approved-banner">✓ Approved. queue.json marked published, content-memory.json updated — both committed to your repo just now.</div>`;
+    }
+  } catch (err) {
+    area.innerHTML = `<div class="error-box">${isDryRun ? 'Preview' : 'Approval'} failed: ${err.message}${isDryRun ? '' : '. Nothing was published — check the error and try again.'}</div>`;
+  }
+}
+
+function rejectDraft() {
+  generatedDrafts = null;
+  document.getElementById('draftsArea').innerHTML = '<div class="disclosure">Draft rejected. Hit Generate again whenever.</div>';
+}
+
+// ---------- Date controls ----------
+const dateInput = document.getElementById('dateInput');
+document.getElementById('todayBtn').addEventListener('click', () => {
+  const now = new Date();
+  dateInput.value = isoDate(now);
+  loadForDate(isoDate(now));
+});
+dateInput.addEventListener('change', () => { if (dateInput.value) loadForDate(dateInput.value); });
+
+const initialDate = new Date();
+dateInput.value = isoDate(initialDate);
+loadForDate(isoDate(initialDate));
+</script>
+
+</body>
+</html>
