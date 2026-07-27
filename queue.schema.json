@@ -29,7 +29,7 @@
           },
           "feature_id": {
             "type": "string",
-            "enum": ["whats_spinning_today", "korndog_question_of_the_week", "crate_digs", "vinyl_therapy", "joeys_ear", "for_sale_friday", "quiet"]
+            "enum": ["whats_spinning_today", "korndog_question_of_the_week", "crate_digs", "vinyl_therapy", "joeys_ear", "for_sale_friday", "special_announcement", "quiet"]
           }
         }
       }

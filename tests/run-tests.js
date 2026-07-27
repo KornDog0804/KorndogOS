@@ -401,6 +401,89 @@ async function testApprovePost() {
   });
 }
 
+async function testLockTopic() {
+  console.log('\nlock-topic.js');
+  const { lockTopic } = require('../netlify/functions/lock-topic');
+  const env = { GITHUB_TOKEN: 'test-token', GITHUB_REPO: 'KornDog0804/test-repo' };
+
+  await test('creates a real new entry with the correct resolved fields', async () => {
+    const { fetchImpl, files } = mockGithubContentsApi({ 'queue.json': loadFixture('queue.json') });
+    const result = await lockTopic(env, {
+      date: '2026-08-04', feature_id: 'crate_digs', artist: 'Sevendust', song: 'Animosity'
+    }, fetchImpl);
+    assert.strictEqual(result.success, true);
+    assert.strictEqual(result.newEntry.feature_name, "Zombie Kitty's Crate Digs");
+    assert.strictEqual(result.newEntry.target_day, 'tuesday', 'Aug 4 2026 is a Tuesday');
+    assert.strictEqual(result.newEntry.status, 'locked_not_yet_published');
+    const stored = files['queue.json'].queued_posts.find(p => p.artist === 'Sevendust');
+    assert.ok(stored, 'the new entry must actually be in the written file');
+  });
+
+  await test('rejects an unknown feature_id before touching GitHub', async () => {
+    const { fetchImpl, puts } = mockGithubContentsApi({ 'queue.json': loadFixture('queue.json') });
+    await assert.rejects(
+      () => lockTopic(env, { date: '2026-08-04', feature_id: 'not_a_real_feature' }, fetchImpl),
+      /feature_id must be one of/
+    );
+    assert.strictEqual(puts.length, 0);
+  });
+
+  await test('rejects a malformed date before touching GitHub', async () => {
+    const { fetchImpl, puts } = mockGithubContentsApi({ 'queue.json': loadFixture('queue.json') });
+    await assert.rejects(
+      () => lockTopic(env, { date: 'not-a-date', feature_id: 'crate_digs' }, fetchImpl),
+      /valid date/
+    );
+    assert.strictEqual(puts.length, 0);
+  });
+
+  await test('refuses to create a duplicate active entry for the same date + feature', async () => {
+    const { fetchImpl, puts } = mockGithubContentsApi({ 'queue.json': loadFixture('queue.json') });
+    // The fixture already has a locked joeys_ear entry for 2026-07-29.
+    await assert.rejects(
+      () => lockTopic(env, { date: '2026-07-29', feature_id: 'joeys_ear', artist: 'Someone Else' }, fetchImpl),
+      /already exists/
+    );
+    assert.strictEqual(puts.length, 0, 'must not write when a conflict is detected');
+  });
+
+  await test('dryRun:true previews the new entry without writing it', async () => {
+    const { fetchImpl, puts, files } = mockGithubContentsApi({ 'queue.json': loadFixture('queue.json') });
+    const result = await lockTopic(env, { date: '2026-08-04', feature_id: 'crate_digs', artist: 'Test Artist', dryRun: true }, fetchImpl);
+    assert.strictEqual(result.dryRun, true);
+    assert.strictEqual(result.preview.newEntry.artist, 'Test Artist');
+    assert.strictEqual(puts.length, 0);
+    assert.strictEqual(files['queue.json'].queued_posts.length, loadFixture('queue.json').queued_posts.length, 'dry run must not add anything to the stored file');
+  });
+
+  await test('a feature with no artist/song (Question of the Week) still creates a valid entry using importance for content', async () => {
+    const { fetchImpl, files } = mockGithubContentsApi({ 'queue.json': loadFixture('queue.json') });
+    const result = await lockTopic(env, {
+      date: '2026-08-03', feature_id: 'korndog_question_of_the_week',
+      importance: 'What was the first record you ever bought?'
+    }, fetchImpl);
+    assert.strictEqual(result.success, true);
+    const stored = files['queue.json'].queued_posts.find(p => p.id === result.newEntry.id);
+    assert.strictEqual(stored.artist, null);
+    assert.strictEqual(stored.importance, 'What was the first record you ever bought?');
+  });
+
+  await test('special_announcement coexists alongside an already-locked normal post on the same date (no false conflict)', async () => {
+    // The fixture already has a locked joeys_ear entry for 2026-07-29 — a
+    // special_announcement on that same date must NOT be blocked by it,
+    // since they're different feature_ids.
+    const { fetchImpl, files } = mockGithubContentsApi({ 'queue.json': loadFixture('queue.json') });
+    const result = await lockTopic(env, {
+      date: '2026-07-29', feature_id: 'special_announcement',
+      importance: 'Store closing early for a family event — vinyl orders still ship on time.'
+    }, fetchImpl);
+    assert.strictEqual(result.success, true);
+    assert.strictEqual(files['queue.json'].queued_posts.length, loadFixture('queue.json').queued_posts.length + 1);
+    const bothOnSameDate = files['queue.json'].queued_posts.filter(p => p.publish_date === '2026-07-29');
+    assert.strictEqual(bothOnSameDate.length, 2, 'both the original joeys_ear entry and the new special_announcement should coexist');
+  });
+}
+
 // ============================================================
 // Run everything
 // ============================================================
@@ -411,6 +494,7 @@ async function testApprovePost() {
   await testGenerateCaption();
   await testGenerateGraphicBrief();
   await testApprovePost();
+  await testLockTopic();
 
   console.log(`\n${passed} passed, ${failed} failed.`);
   if (failed > 0) {

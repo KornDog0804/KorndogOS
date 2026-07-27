@@ -58,6 +58,7 @@ const FEATURES = {
   VINYL_THERAPY: { id: 'vinyl_therapy', name: 'Vinyl Therapy Wednesday', voiceProfile: VOICE_PROFILES.JOEY_THERAPY },
   JOEYS_EAR: { id: 'joeys_ear', name: "Joey's Ear", voiceProfile: VOICE_PROFILES.JOEY_SOCIAL },
   FOR_SALE_FRIDAY: { id: 'for_sale_friday', name: 'For Sale Friday', voiceProfile: VOICE_PROFILES.JOEY_SOCIAL },
+  SPECIAL_ANNOUNCEMENT: { id: 'special_announcement', name: 'Special Announcement', voiceProfile: VOICE_PROFILES.JOEY_SOCIAL },
   QUIET: { id: 'quiet', name: 'Quiet', voiceProfile: null }
 };
 
