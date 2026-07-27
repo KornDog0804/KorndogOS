@@ -186,12 +186,60 @@ async function loadForDate(dateStr) {
   container.innerHTML = `<div class="loading"><div class="spinner"></div>Loading ${dateStr}...</div>`;
   generatedDrafts = null;
   selectedAssetId = null;
+  createPostOpen = false;
+  createPostPrefill = null;
   try {
     state = await fetchState(dateStr);
     renderBooth();
   } catch (err) {
     container.innerHTML = `<div class="error-box">Could not load today's post: ${err.message}<br><br>Check that get-broadcast-state.js is deployed and GITHUB_REPO is set correctly in your Netlify environment variables.</div>`;
   }
+}
+
+const FEATURE_OPTIONS = [
+  { id: 'whats_spinning_today', name: "What's Spinning Today" },
+  { id: 'korndog_question_of_the_week', name: 'KornDog Question of the Week' },
+  { id: 'crate_digs', name: "Zombie Kitty's Crate Digs" },
+  { id: 'vinyl_therapy', name: 'Vinyl Therapy Wednesday' },
+  { id: 'joeys_ear', name: "Joey's Ear" },
+  { id: 'for_sale_friday', name: 'For Sale Friday' },
+  { id: 'special_announcement', name: 'Special Announcement (any day, any topic)' }
+];
+
+let createPostOpen = false;
+let createPostPrefill = null; // set when "Use this" is tapped on a suggestion
+
+function renderCreatePostPanel(r) {
+  const dayAlreadyTaken = r.status === 'ready_from_queue' || r.status === 'no_post_scheduled';
+  const defaultFeatureId = dayAlreadyTaken ? 'special_announcement' : r.feature_id;
+  const featureOptions = FEATURE_OPTIONS.map(f =>
+    `<option value="${f.id}" ${f.id === defaultFeatureId ? 'selected' : ''}>${f.name}</option>`
+  ).join('');
+
+  return `
+    <div class="card">
+      <button class="reasoning-toggle" id="createPostToggle" style="padding:0;">
+        <span class="card-title" style="margin:0;">+ Lock a New Topic for ${r.date}</span>
+        ${dayAlreadyTaken ? '<span class="asset-picker-note" style="margin:0 0 0 8px;">(today already has its main post — this adds an extra one)</span>' : ''}
+        <span class="chev">${createPostOpen ? '▾' : '▸'}</span>
+      </button>
+      ${createPostOpen ? `
+        <div style="margin-top:14px;">
+          <label class="asset-picker-note">Feature</label>
+          <select id="cpFeature" class="date-input" style="width:100%;margin-bottom:10px;">${featureOptions}</select>
+          <label class="asset-picker-note">Artist (optional)</label>
+          <input id="cpArtist" class="date-input" style="width:100%;margin-bottom:10px;" value="${createPostPrefill && createPostPrefill.artist ? createPostPrefill.artist : ''}">
+          <label class="asset-picker-note">Song (optional)</label>
+          <input id="cpSong" class="date-input" style="width:100%;margin-bottom:10px;" value="${createPostPrefill && createPostPrefill.song ? createPostPrefill.song : ''}">
+          <label class="asset-picker-note">Notes / context (for Question of the Week or For Sale Friday, put the actual question or item details here)</label>
+          <textarea id="cpImportance" class="revise-input" style="width:100%;margin-bottom:10px;">${createPostPrefill && createPostPrefill.importance ? createPostPrefill.importance : ''}</textarea>
+          <div class="action-row">
+            <button class="action-btn" id="cpLockBtn">${currentMode === 'preview' ? 'Preview Lock' : 'Lock Topic (writes to repo)'}</button>
+          </div>
+          <div id="cpStatus"></div>
+        </div>
+      ` : ''}
+    </div>`;
 }
 
 function renderBooth() {
@@ -221,15 +269,17 @@ function renderBooth() {
     html += `<div class="disclosure">${r.note}</div>`;
   } else if (suggestion && suggestion.status === 'recommendations_ready') {
     html += `<div class="card"><p class="card-title">Suggested topics (from suggest-topic.js, live)</p>`;
-    for (const rec of suggestion.recommendations) {
-      html += `<div class="field-row"><div class="field-label">#${rec.rank} ${rec.source === 'discogs_recent_activity' ? '(Discogs)' : '(fallback)'}</div><div class="field-value">${rec.artist} — ${rec.song_or_album}<br><span style="color:var(--gray);font-size:12px;">${rec.reason}</span></div></div>`;
-    }
-    html += `<div class="disclosure">Lock one of these in queue.json to generate copy for it.</div></div>`;
+    suggestion.recommendations.forEach((rec, i) => {
+      html += `<div class="field-row"><div class="field-label">#${rec.rank} ${rec.source === 'discogs_recent_activity' ? '(Discogs)' : '(fallback)'}</div><div class="field-value">${rec.artist} — ${rec.song_or_album}<br><span style="color:var(--gray);font-size:12px;">${rec.reason}</span><br><button class="action-btn secondary" style="margin-top:6px;padding:6px 12px;font-size:12px;" data-use-suggestion="${i}">Use this</button></div></div>`;
+    });
+    html += `</div>`;
   } else if (suggestion && suggestion.status === 'needs_input') {
     html += `<div class="disclosure"><b>No topic available.</b> ${suggestion.reason}</div>`;
   } else if (!hasTopic && r.status !== 'no_post_scheduled') {
     html += `<div class="disclosure">No locked topic for this slot yet.</div>`;
   }
+
+  html += renderCreatePostPanel(r);
 
   if (canGenerate) {
     const options = r.asset_options || [];
@@ -280,9 +330,59 @@ function renderBooth() {
     document.getElementById('genCaptionBtn').addEventListener('click', generateCaption);
     document.getElementById('genGraphicBtn').addEventListener('click', generateGraphic);
   }
+
+  const createPostToggle = document.getElementById('createPostToggle');
+  if (createPostToggle) {
+    createPostToggle.addEventListener('click', () => {
+      createPostOpen = !createPostOpen;
+      renderBooth();
+    });
+  }
+  document.querySelectorAll('[data-use-suggestion]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const i = parseInt(btn.dataset.useSuggestion, 10);
+      const rec = state.suggestion.recommendations[i];
+      createPostPrefill = { artist: rec.artist, song: rec.song_or_album, importance: rec.reason };
+      createPostOpen = true;
+      renderBooth();
+    });
+  });
+  const cpLockBtn = document.getElementById('cpLockBtn');
+  if (cpLockBtn) cpLockBtn.addEventListener('click', submitLockTopic);
 }
 
-async function generateCaption() {
+async function submitLockTopic() {
+  const statusEl = document.getElementById('cpStatus');
+  const isDryRun = currentMode === 'preview';
+  const body = {
+    date: state.brief.date,
+    feature_id: document.getElementById('cpFeature').value,
+    artist: document.getElementById('cpArtist').value.trim() || null,
+    song: document.getElementById('cpSong').value.trim() || null,
+    importance: document.getElementById('cpImportance').value.trim() || null,
+    dryRun: isDryRun
+  };
+  statusEl.innerHTML = `<div class="loading"><div class="spinner"></div>${isDryRun ? 'Checking...' : 'Writing to queue.json...'}</div>`;
+  try {
+    const res = await fetch(`${FUNCTIONS_BASE}/lock-topic`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'lock-topic failed');
+
+    if (result.dryRun) {
+      statusEl.innerHTML = `<div class="approved-banner" style="border-color:var(--lime-dim);">🟢 Preview only — nothing written. Would create:<pre style="margin-top:10px;background:#0D0614;padding:10px;border-radius:6px;font-size:11.5px;overflow-x:auto;">${JSON.stringify(result.preview.newEntry, null, 2)}</pre></div>`;
+    } else {
+      statusEl.innerHTML = `<div class="approved-banner">✓ Locked. Reloading...</div>`;
+      createPostOpen = false;
+      createPostPrefill = null;
+      setTimeout(() => loadForDate(state.brief.date), 800);
+    }
+  } catch (err) {
+    statusEl.innerHTML = `<div class="error-box">${err.message}</div>`;
+  }
+}async function generateCaption() {
   const statusEl = document.getElementById('genStatus');
   statusEl.innerHTML = `<div class="loading"><div class="spinner"></div>Writing in ${state.brief.voice_profile} voice...</div>`;
   try {
