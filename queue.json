@@ -11,9 +11,9 @@
       "feature_name": "Joey's Ear",
       "target_day": "wednesday",
       "publish_date": "2026-07-29",
-      "status": "locked_not_yet_published",
+      "status": "published",
       "created_at": "2026-07-26T00:00:00Z",
-      "updated_at": "2026-07-26T00:00:00Z",
+      "updated_at": "2026-07-27T04:06:13.114Z",
       "created_by": "joey",
       "artist": "Sleep Token",
       "song": "Gods",
@@ -24,7 +24,18 @@
         "II going off on the trash splash and using cymbals as texture rather than simple punctuation.",
         "Joey's ear naturally following the instruments and production before focusing on the lyrics."
       ],
-      "tone": "Personal, enthusiastic, observant, musician-minded, and centered on what Joey genuinely hears."
+      "tone": "Personal, enthusiastic, observant, musician-minded, and centered on what Joey genuinely hears.",
+      "approved_facebook": "Joey's Ear — Sleep Token, 'Gods'\n\nThis is my favorite Sleep Token song and I want to tell you exactly why.\n\nPut headphones on. The production layers in this thing are stacked in ways that speakers kind of flatten out. You need them wrapped around your head to catch what's actually happening.\n\nWhen Vessel bends the guitar, there's this extra overtone that appears — not quite the note, something living just above it. I don't know if that's intentional or just physics doing something beautiful, but my ear locks onto it every time.\n\nAnd II on the kit. He's treating the trash splash and cymbals as texture, not punctuation. It's not keeping time. It's adding color. That's a different thing entirely.\n\nHonestly I heard all of that before I ever focused on what the song was actually saying. My brain just follows the instruments first. What does your ear go to first in a song — production, melody, or words?",
+      "approved_instagram": "That extra overtone when Vessel bends the guitar in 'Gods' — something appears just above the note that shouldn't technically be there.\n\nHeadphones on. II treating cymbals as texture, not time. Layers stacked deep in the production that speakers half-bury.\n\nThis one's my favorite Sleep Token song. Took a while to figure out why. Still figuring it out.\n\n#KornDogRecords #VinylTherapy #NowSpinning #ComeDigDeeper #RealMusicForWeirdPeople",
+      "approved_graphic_brief": {
+        "artist": "Sleep Token",
+        "start_with": "Gods",
+        "genre": "Progressive metal / art rock",
+        "sounds_like": "Bring Me the Horizon meets Massive Attack",
+        "kitty_rating": "9",
+        "why_we_dig_it": "This track crawls under your skin like a curse you never asked for and absolutely refuse to lift.",
+        "quote": "Come Dig Deeper"
+      }
     }
   ]
 }
