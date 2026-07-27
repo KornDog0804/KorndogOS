@@ -169,7 +169,14 @@ function setMode(mode) {
   document.getElementById('modeNote').textContent = mode === 'preview'
     ? 'Preview Mode: Approve shows exactly what would change, writes nothing to your repo.'
     : '⚠️ Live Mode: Approve WILL commit to queue.json and content-memory.json in your real repo.';
-  if (generatedDrafts) renderDrafts(); // keep the Approve button label in sync with the mode
+  // Full re-render, not just drafts — keeps BOTH the Approve button AND the
+  // Create Post panel's Lock button label in sync with the mode. Missing
+  // the panel here was the exact bug that let Preview Lock stay on screen
+  // after switching to Live Mode.
+  if (state) {
+    renderBooth();
+    if (generatedDrafts) renderDrafts(); // renderBooth's template blanks the drafts area — repopulate it
+  }
 }
 
 function isoDate(d) { return d.toISOString().slice(0, 10); }
