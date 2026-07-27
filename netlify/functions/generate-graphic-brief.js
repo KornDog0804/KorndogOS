@@ -3,14 +3,24 @@
  *
  * Same server-side pattern as generate-caption.js, producing the fields
  * for the Zombie Kitty Crate Digs graphic template (discovery-template.png):
- * Artist, Start With, Genre, Sounds Like, Kitty Rating, Why We Dig It, Quote.
+ * Artist, Song, Genre, Sounds Like, Kitty Rating, Why We Dig It.
  *
- * This returns a structured BRIEF, not a rendered image — no image
- * generation is wired up here.
+ * This returns a structured BRIEF, not a rendered image — the actual
+ * compositing happens client-side in index.html using the real template.
+ *
+ * why_we_dig_it has a hard length limit because it renders into a fixed-size
+ * box on the template — overflow collides with the footer ticker text below
+ * it. Enforced three ways: a strict prompt constraint, server-side
+ * validation with one stricter retry if it's violated, and a word-boundary
+ * trim as the absolute last resort (so a retry failure never breaks the
+ * layout, even if it means an imperfect final sentence).
  *
  * Required env var: ANTHROPIC_API_KEY
  * POST body: { artist, song, importance }
  */
+
+const WHY_WE_DIG_IT_MAX_CHARS = 125;
+const WHY_WE_DIG_IT_MAX_WORDS = 22;
 
 async function callClaude(apiKey, systemPrompt, userPrompt, fetchImpl) {
   const res = await fetchImpl('https://api.anthropic.com/v1/messages', {
@@ -38,16 +48,66 @@ async function callClaude(apiKey, systemPrompt, userPrompt, fetchImpl) {
   return JSON.parse(cleaned);
 }
 
+function buildSystemPrompt() {
+  return `You are filling in KornDog Records' Zombie Kitty Crate Digs graphic template. Respond ONLY with valid JSON, no markdown fences: {"artist":"...","song":"...","genre":"a short genre/vibe descriptor","sounds_like":"a short comparison, e.g. similar artists, separated by • if more than one","kitty_rating":"a number 1-10, digits only","why_we_dig_it":"see hard rules below"}.
+
+HARD RULES for why_we_dig_it — this renders into a small fixed-size box on the actual graphic, overflow breaks the layout:
+- Exactly 1 sentence.
+- Maximum 22 words.
+- Maximum 125 characters, counting spaces.
+- No artist bio, no life story, no discography facts.
+- Do not repeat the artist name or song title — they're already shown elsewhere on the graphic.
+- Focus on ONE musical detail: a sound, a feeling, a specific sonic element. Not a summary of the whole song.
+
+Never invent facts not implied by what's given — if genre isn't given, infer conservatively from the artist/song, don't fabricate specifics like pressing details.`;
+}
+
+function buildStricterRetryPrompt(previousAttempt) {
+  return buildSystemPrompt() + `\n\nYour previous why_we_dig_it was too long: "${previousAttempt}" (${previousAttempt.length} characters). This is a HARD FAILURE. Try again — count your words before responding. 22 words maximum. 125 characters maximum. Cut ruthlessly; a short punchy line beats a complete thought that runs long.`;
+}
+
+function violatesLimits(text) {
+  if (!text) return false; // empty is fine, just means nothing to show — not a violation
+  const charCount = text.length;
+  const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+  return charCount > WHY_WE_DIG_IT_MAX_CHARS || wordCount > WHY_WE_DIG_IT_MAX_WORDS;
+}
+
+/**
+ * Last-resort trim: cuts at the last full word that still fits within the
+ * character limit. This only runs if the model violated the limit twice in
+ * a row — a real fallback, not the primary mechanism.
+ */
+function trimToWordBoundary(text, maxChars) {
+  if (text.length <= maxChars) return text;
+  const cut = text.slice(0, maxChars);
+  const lastSpace = cut.lastIndexOf(' ');
+  const safe = lastSpace > 20 ? cut.slice(0, lastSpace) : cut;
+  return safe.replace(/[,;:]$/, '').trim();
+}
+
 async function generateGraphicBrief(env, requestBody, fetchImpl = fetch) {
   if (!env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY environment variable is not set.');
 
-  const systemPrompt = `You are filling in KornDog Records' Zombie Kitty Crate Digs graphic template. Respond ONLY with valid JSON, no markdown fences: {"artist":"...","start_with":"a real song title","genre":"...","sounds_like":"a short comparison, e.g. similar artists","kitty_rating":"a number 1-10","why_we_dig_it":"one sentence, in Zombie Kitty's voice: playful, dark, punchy","quote":"a short punchy quote ending in Come Dig Deeper"}. CRITICAL: "start_with" must be a REAL, verifiable song title — never invent or guess one. If you are not highly confident a title is real, use the exact song already given in the input rather than naming a different one. Never invent facts not implied by what's given — if genre isn't given, infer conservatively from the artist/song, don't fabricate specifics like pressing details, band lineup, or release years unless explicitly provided.`;
+  const userPrompt = `Artist: ${requestBody.artist || ''}\nSong: ${requestBody.song || ''}\n${requestBody.importance ? 'Context: ' + requestBody.importance : ''}`;
 
-  const userPrompt = `Artist: ${requestBody.artist || ''}
-Song: ${requestBody.song || ''}
-${requestBody.importance ? 'Context: ' + requestBody.importance : ''}`;
+  let result = await callClaude(env.ANTHROPIC_API_KEY, buildSystemPrompt(), userPrompt, fetchImpl);
+  let wasTrimmed = false;
 
-  return callClaude(env.ANTHROPIC_API_KEY, systemPrompt, userPrompt, fetchImpl);
+  if (violatesLimits(result.why_we_dig_it)) {
+    const retryPrompt = buildStricterRetryPrompt(result.why_we_dig_it);
+    const retryResult = await callClaude(env.ANTHROPIC_API_KEY, retryPrompt, userPrompt, fetchImpl);
+    result = retryResult;
+
+    if (violatesLimits(result.why_we_dig_it)) {
+      // Two strikes — trim rather than loop indefinitely burning API calls.
+      result.why_we_dig_it = trimToWordBoundary(result.why_we_dig_it, WHY_WE_DIG_IT_MAX_CHARS);
+      wasTrimmed = true;
+    }
+  }
+
+  result._why_we_dig_it_trimmed = wasTrimmed; // informational, lets the UI flag it if desired
+  return result;
 }
 
 exports.handler = async (event) => {
@@ -64,3 +124,7 @@ exports.handler = async (event) => {
 };
 
 exports.generateGraphicBrief = generateGraphicBrief; // exported for tests
+exports.violatesLimits = violatesLimits; // exported for tests
+exports.trimToWordBoundary = trimToWordBoundary; // exported for tests
+exports.WHY_WE_DIG_IT_MAX_CHARS = WHY_WE_DIG_IT_MAX_CHARS;
+exports.WHY_WE_DIG_IT_MAX_WORDS = WHY_WE_DIG_IT_MAX_WORDS;

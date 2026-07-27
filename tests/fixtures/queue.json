@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "name": "KornDog Content Queue (TEST FIXTURE — frozen, not live data)",
+    "description": "This is a frozen copy for tests/run-tests.js only. Editing this does not affect the real repo's queue.json, and real approvals never touch this file. Keep in sync with what the tests actually assert if you change the test expectations.",
+    "last_updated": "2026-07-27"
+  },
+  "queued_posts": [
+    {
+      "id": "q-2026-w-joeysear-sleeptoken",
+      "feature_id": "joeys_ear",
+      "feature_name": "Joey's Ear",
+      "target_day": "wednesday",
+      "publish_date": "2026-07-29",
+      "status": "locked_not_yet_published",
+      "created_at": "2026-07-26T00:00:00Z",
+      "updated_at": "2026-07-26T00:00:00Z",
+      "created_by": "joey",
+      "artist": "Sleep Token",
+      "song": "Gods",
+      "importance": "Joey's favorite Sleep Token song.",
+      "focus_points": [
+        "The layered production textures heard most clearly through headphones.",
+        "The extra overtone that seems to appear around the note when Vessel bends the guitar.",
+        "II going off on the trash splash and using cymbals as texture rather than simple punctuation.",
+        "Joey's ear naturally following the instruments and production before focusing on the lyrics."
+      ],
+      "tone": "Personal, enthusiastic, observant, musician-minded, and centered on what Joey genuinely hears."
+    }
+  ]
+}

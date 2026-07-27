@@ -23,6 +23,15 @@ const assert = require('assert');
 
 const ROOT = path.join(__dirname, '..');
 function loadJson(relPath) { return JSON.parse(fs.readFileSync(path.join(ROOT, relPath), 'utf8')); }
+/**
+ * Loads a FROZEN test fixture from tests/fixtures/, not the live repo root.
+ * Use this for queue.json and content-memory.json specifically — those two
+ * files get mutated by real approve-post.js writes, so reading them from
+ * the repo root means tests silently drift whenever someone actually uses
+ * the Booth. kornbrain.json and fallback-candidates.json are safe to read
+ * live since the write pipeline never touches them.
+ */
+function loadFixture(filename) { return JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', filename), 'utf8')); }
 
 let passed = 0, failed = 0;
 async function test(name, fn) {
@@ -55,10 +64,10 @@ function mockRawGithubFetch(overrides = {}) {
     if (url.includes('raw.githubusercontent.com')) {
       const filename = url.split('/').pop();
       if (overrides[filename] === 'fail') return { ok: false, status: 404, statusText: 'Not Found' };
+      if (filename === 'queue.json') return jsonResponse(loadFixture('queue.json'));
+      if (filename === 'content-memory.json') return jsonResponse(loadFixture('content-memory.json'));
       const localFiles = {
         'kornbrain.json': 'kornbrain.json',
-        'queue.json': 'queue.json',
-        'content-memory.json': 'content-memory.json',
         'fallback-candidates.json': 'fallback-candidates.json'
       };
       if (localFiles[filename]) return jsonResponse(loadJson(localFiles[filename]));
@@ -219,20 +228,65 @@ async function testGenerateCaption() {
 // Tests: generate-graphic-brief.js
 // ============================================================
 
+/** Mocks api.anthropic.com returning a different response on each successive call. */
+function mockAnthropicFetchSequence(responses) {
+  let callIndex = 0;
+  return async (url) => {
+    if (!url.includes('api.anthropic.com')) throw new Error(`unexpected URL ${url}`);
+    const responseObj = responses[Math.min(callIndex, responses.length - 1)];
+    callIndex++;
+    return jsonResponse({ content: [{ type: 'text', text: JSON.stringify(responseObj) }] });
+  };
+}
+
 async function testGenerateGraphicBrief() {
   console.log('\ngenerate-graphic-brief.js');
-  const { generateGraphicBrief } = require('../netlify/functions/generate-graphic-brief');
+  const { generateGraphicBrief, violatesLimits, trimToWordBoundary, WHY_WE_DIG_IT_MAX_CHARS, WHY_WE_DIG_IT_MAX_WORDS } = require('../netlify/functions/generate-graphic-brief');
   const env = { ANTHROPIC_API_KEY: 'test-key' };
 
-  await test('parses a well-formed graphic brief response', async () => {
-    const mockData = { artist: 'Sleep Token', start_with: 'S', genre: 'Alt Metal', sounds_like: 'Bad Omens', kitty_rating: '9', why_we_dig_it: 'Layered and strange.', quote: 'Come Dig Deeper.' };
+  await test('parses a well-formed graphic brief response matching the real template fields', async () => {
+    const mockData = { artist: 'Sleep Token', song: 'Gods', genre: 'Alt Metal', sounds_like: 'Bad Omens', kitty_rating: '9', why_we_dig_it: 'Layered and strange.' };
     const fetchImpl = mockAnthropicFetch(mockData);
     const result = await generateGraphicBrief(env, { artist: 'Sleep Token', song: 'Gods' }, fetchImpl);
     assert.strictEqual(result.artist, 'Sleep Token');
+    assert.strictEqual(result.song, 'Gods');
     assert.strictEqual(result.kitty_rating, '9');
+    assert.strictEqual(result._why_we_dig_it_trimmed, false);
+  });
+
+  await test('violatesLimits correctly flags text over the char/word limits', async () => {
+    assert.strictEqual(violatesLimits('Short and fine.'), false);
+    assert.strictEqual(violatesLimits('a'.repeat(200)), true, 'should flag by char count');
+    assert.strictEqual(violatesLimits(Array(30).fill('word').join(' ')), true, 'should flag by word count');
+    assert.strictEqual(violatesLimits(''), false, 'empty is not a violation');
+  });
+
+  await test('trimToWordBoundary cuts at a word boundary, never mid-word', async () => {
+    const longText = 'Thick churning riffs wrapped around a soulful howl that bites hard and never once lets go of the groove underneath it';
+    const trimmed = trimToWordBoundary(longText, WHY_WE_DIG_IT_MAX_CHARS);
+    assert.ok(trimmed.length <= WHY_WE_DIG_IT_MAX_CHARS);
+    assert.ok(longText.startsWith(trimmed), 'trimmed text must be a clean prefix, not mangled');
+    assert.ok(!trimmed.endsWith(' '), 'no trailing whitespace');
+  });
+
+  await test('a too-long first response triggers exactly one retry, and a good retry is used as-is', async () => {
+    const tooLong = { artist: 'Sevendust', song: 'Animosity', genre: 'Alt Metal', sounds_like: 'Deftones', kitty_rating: '8', why_we_dig_it: 'Thick, churning riffs wrapped around Lajon Witherspoon\'s soulful howl — this track bites hard and doesn\'t let go, and Zombie Kitty respects a groove that hits like a fist but still bleeds melody.' };
+    const justRight = { artist: 'Sevendust', song: 'Animosity', genre: 'Alt Metal', sounds_like: 'Deftones', kitty_rating: '8', why_we_dig_it: 'Thick riffs, soulful vocals, and a groove that hits hard without losing the melody.' };
+    const fetchImpl = mockAnthropicFetchSequence([tooLong, justRight]);
+    const result = await generateGraphicBrief(env, { artist: 'Sevendust', song: 'Animosity' }, fetchImpl);
+    assert.strictEqual(result.why_we_dig_it, justRight.why_we_dig_it);
+    assert.strictEqual(result._why_we_dig_it_trimmed, false, 'a successful retry should not be marked as trimmed');
+  });
+
+  await test('two consecutive too-long responses fall back to a clean word-boundary trim, not an error', async () => {
+    const tooLong1 = { artist: 'X', song: 'Y', genre: 'Metal', sounds_like: 'Z', kitty_rating: '7', why_we_dig_it: 'a'.repeat(50) + ' ' + 'word '.repeat(20) };
+    const tooLong2 = { artist: 'X', song: 'Y', genre: 'Metal', sounds_like: 'Z', kitty_rating: '7', why_we_dig_it: 'b'.repeat(50) + ' ' + 'word '.repeat(20) };
+    const fetchImpl = mockAnthropicFetchSequence([tooLong1, tooLong2]);
+    const result = await generateGraphicBrief(env, { artist: 'X', song: 'Y' }, fetchImpl);
+    assert.ok(result.why_we_dig_it.length <= WHY_WE_DIG_IT_MAX_CHARS, 'final result must fit the limit even after two bad attempts');
+    assert.strictEqual(result._why_we_dig_it_trimmed, true, 'must flag that a hard trim happened');
   });
 }
-
 // ============================================================
 // Tests: approve-post.js — the most important one, since it WRITES
 // ============================================================
@@ -243,7 +297,7 @@ async function testApprovePost() {
   const env = { GITHUB_TOKEN: 'test-token', GITHUB_REPO: 'KornDog0804/test-repo' };
 
   await test('marks the correct queue entry published and preserves all other entries untouched', async () => {
-    const initialFiles = { 'queue.json': loadJson('queue.json'), 'content-memory.json': loadJson('content-memory.json') };
+    const initialFiles = { 'queue.json': loadFixture('queue.json'), 'content-memory.json': loadFixture('content-memory.json') };
     const { fetchImpl, files } = mockGithubContentsApi(initialFiles);
 
     const result = await approvePost(env, {
@@ -259,7 +313,7 @@ async function testApprovePost() {
   });
 
   await test('appends to content-memory.json recent_posts AND recent_artists_used', async () => {
-    const initialFiles = { 'queue.json': loadJson('queue.json'), 'content-memory.json': loadJson('content-memory.json') };
+    const initialFiles = { 'queue.json': loadFixture('queue.json'), 'content-memory.json': loadFixture('content-memory.json') };
     const { fetchImpl, files } = mockGithubContentsApi(initialFiles);
 
     await approvePost(env, { queueEntryId: 'q-2026-w-joeysear-sleeptoken', facebook: 'x', instagram: 'y' }, fetchImpl);
@@ -273,7 +327,7 @@ async function testApprovePost() {
   });
 
   await test('makes exactly two PUT calls (queue.json, content-memory.json) — no extra writes', async () => {
-    const initialFiles = { 'queue.json': loadJson('queue.json'), 'content-memory.json': loadJson('content-memory.json') };
+    const initialFiles = { 'queue.json': loadFixture('queue.json'), 'content-memory.json': loadFixture('content-memory.json') };
     const { fetchImpl, puts } = mockGithubContentsApi(initialFiles);
     await approvePost(env, { queueEntryId: 'q-2026-w-joeysear-sleeptoken' }, fetchImpl);
     assert.strictEqual(puts.length, 2);
@@ -282,7 +336,7 @@ async function testApprovePost() {
   });
 
   await test('an unknown queueEntryId fails clearly and writes NOTHING (no partial commit)', async () => {
-    const initialFiles = { 'queue.json': loadJson('queue.json'), 'content-memory.json': loadJson('content-memory.json') };
+    const initialFiles = { 'queue.json': loadFixture('queue.json'), 'content-memory.json': loadFixture('content-memory.json') };
     const { fetchImpl, puts } = mockGithubContentsApi(initialFiles);
     await assert.rejects(
       () => approvePost(env, { queueEntryId: 'q-does-not-exist' }, fetchImpl),
@@ -307,14 +361,14 @@ async function testApprovePost() {
   });
 
   await test('PUT uses the SHA that was just fetched, not a stale one', async () => {
-    const initialFiles = { 'queue.json': loadJson('queue.json'), 'content-memory.json': loadJson('content-memory.json') };
+    const initialFiles = { 'queue.json': loadFixture('queue.json'), 'content-memory.json': loadFixture('content-memory.json') };
     const { fetchImpl, puts } = mockGithubContentsApi(initialFiles);
     await approvePost(env, { queueEntryId: 'q-2026-w-joeysear-sleeptoken' }, fetchImpl);
     assert.strictEqual(puts[0].sha, 'sha-queue.json-v0');
   });
 
   await test('dryRun:true does the real GET but makes ZERO PUT calls', async () => {
-    const initialFiles = { 'queue.json': loadJson('queue.json'), 'content-memory.json': loadJson('content-memory.json') };
+    const initialFiles = { 'queue.json': loadFixture('queue.json'), 'content-memory.json': loadFixture('content-memory.json') };
     const { fetchImpl, puts, files } = mockGithubContentsApi(initialFiles);
     const result = await approvePost(env, { queueEntryId: 'q-2026-w-joeysear-sleeptoken', dryRun: true }, fetchImpl);
     assert.strictEqual(puts.length, 0, 'dry run must not write anything');
@@ -327,7 +381,7 @@ async function testApprovePost() {
   });
 
   await test('dryRun:true still returns an accurate PREVIEW of what would change', async () => {
-    const initialFiles = { 'queue.json': loadJson('queue.json'), 'content-memory.json': loadJson('content-memory.json') };
+    const initialFiles = { 'queue.json': loadFixture('queue.json'), 'content-memory.json': loadFixture('content-memory.json') };
     const { fetchImpl } = mockGithubContentsApi(initialFiles);
     const result = await approvePost(env, { queueEntryId: 'q-2026-w-joeysear-sleeptoken', facebook: 'preview fb text', dryRun: true }, fetchImpl);
     assert.ok(result.preview, 'expected a preview object');
@@ -337,7 +391,7 @@ async function testApprovePost() {
   });
 
   await test('dryRun:true still fails cleanly on an unknown queueEntryId (no false confidence)', async () => {
-    const initialFiles = { 'queue.json': loadJson('queue.json'), 'content-memory.json': loadJson('content-memory.json') };
+    const initialFiles = { 'queue.json': loadFixture('queue.json'), 'content-memory.json': loadFixture('content-memory.json') };
     const { fetchImpl, puts } = mockGithubContentsApi(initialFiles);
     await assert.rejects(
       () => approvePost(env, { queueEntryId: 'q-does-not-exist', dryRun: true }, fetchImpl),

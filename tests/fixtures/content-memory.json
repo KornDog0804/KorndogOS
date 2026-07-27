@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "name": "KornDog Content Memory (TEST FIXTURE — frozen, not live data)",
+    "description": "Frozen copy for tests/run-tests.js only. Real approvals never touch this file.",
+    "last_updated": "2026-07-27"
+  },
+  "recent_posts": [],
+  "recent_topics_used": [],
+  "recent_artists_used": [],
+  "recent_questions_used": [],
+  "recent_products_promoted": [],
+  "topics_to_avoid_for_now": [],
+  "minimum_repeat_windows": {
+    "same_song_days": 90,
+    "same_question_days": 120,
+    "same_product_days": 30,
+    "same_opening_line_days": 60
+  }
+}

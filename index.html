@@ -6,6 +6,7 @@
 <title>KornDog Broadcast Booth</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
   :root {
     --lime: #7FD41A; --lime-dim: #5CA813; --purple: #1A0A2E; --purple-2: #241040;
@@ -96,6 +97,17 @@
   .asset-tile-label { font-size: 10.5px; color: var(--gray); text-align: center; line-height: 1.3; }
   .asset-tile.selected .asset-tile-label { color: var(--lime); }
   .asset-picker-note { font-size: 12px; color: var(--gray); margin-top: 10px; margin-bottom: 0; }
+
+  /* Poster overlay — coordinates ported exactly from Joey's own tuned discovery-template.png page */
+  .gk-poster { position: relative; width: 100%; max-width: 1443px; margin: 0 auto; overflow: hidden; border-radius: 8px; border: 1px solid var(--border); }
+  .gk-poster img { width: 100%; display: block; }
+  .gk-field { position: absolute; z-index: 10; width: 28%; color: #fff; font-weight: 900; text-align: center; text-shadow: 2px 2px 4px #000, 0 0 8px #000; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: translateX(-50%); font-family: Arial, sans-serif; }
+  #gkArtist { top: 31.4%; left: 76%; font-size: clamp(10px, 1.25vw, 22px); }
+  #gkSong { top: 37.2%; left: 76%; font-size: clamp(10px, 1.25vw, 22px); }
+  #gkGenre { top: 43%; left: 76%; font-size: clamp(10px, 1.25vw, 22px); }
+  #gkSoundsLike { top: 48.8%; left: 76%; width: 30%; font-size: clamp(8px, 1.05vw, 19px); letter-spacing: -0.2px; transform: translateX(-50%) scaleX(0.96); transform-origin: center center; }
+  #gkWhyDig { top: 79.2%; left: 8.8%; width: 42.5%; font-size: clamp(9px, 1.08vw, 19px); line-height: 1.22; white-space: normal; text-align: left; transform: none; max-height: 5.1em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
+  #gkRating { top: 67.7%; left: 63.2%; width: auto; font-family: Impact, "Arial Black", Arial, sans-serif; font-size: clamp(10px, 1.05vw, 19px); font-weight: 900; color: #39ff14; letter-spacing: 0.5px; text-align: right; text-shadow: 1px 1px 2px #000, 0 0 5px #39ff14; transform: none; }
   .disclosure b { color: var(--lime); }
   .error-box { background: rgba(255,122,138,0.1); border: 1px solid var(--red); color: var(--red); border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 10px; }
   .loading { display: flex; align-items: center; gap: 8px; color: var(--gray); font-size: 13px; padding: 12px 0; }
@@ -305,6 +317,7 @@ async function generateGraphic() {
     const options = state.brief.asset_options || [];
     const chosen = selectedAssetId ? options.find(a => a.id === selectedAssetId) : null;
     result.selected_asset_url = chosen ? chosen.url : null;
+    result.selected_asset_id = chosen ? chosen.id : null;
     result.selected_asset_name = chosen ? chosen.name : null;
     generatedDrafts = generatedDrafts || {};
     generatedDrafts.graphic = result;
@@ -324,21 +337,35 @@ function renderDrafts() {
 
   if (generatedDrafts.graphic) {
     const g = generatedDrafts.graphic;
-    const refImage = g.selected_asset_url
-      ? `<img src="${g.selected_asset_url}" alt="${g.selected_asset_name || 'selected artwork'}" style="width:100%;border-radius:8px;margin-bottom:14px;border:1px solid var(--border);">`
-      : `<p class="asset-picker-note">No artwork selected above — text fields only.</p>`;
-    html += `<div class="draft-card" style="margin-top:14px;"><h3>Graphic Preview (brief + reference art, not a composited image)</h3>
-      ${refImage}
-      <div class="graphic-preview">
-        <div class="gp-header">KornDog Records — Artist Discovery</div>
-        <div class="gp-title">Zombie Kitty's Crate Digs</div>
-        <div class="gp-field"><b>Artist</b>${g.artist || ''}</div>
-        <div class="gp-field"><b>Start With</b>${g.start_with || ''}</div>
-        <div class="gp-field"><b>Genre</b>${g.genre || ''}</div>
-        <div class="gp-field"><b>Sounds Like</b>${g.sounds_like || ''}</div>
-        <div class="gp-rating">Kitty Rating: ${g.kitty_rating || '?'} / 10 skulls</div>
-        <div class="gp-quote">${g.quote || ''}</div>
-      </div></div>`;
+    if (g.selected_asset_url && g.selected_asset_id === 'discovery_template') {
+      html += `<div class="draft-card" style="margin-top:14px;">
+        <h3>Composited Graphic (drawn onto your real template)</h3>
+        <div class="gk-poster" id="gkPoster">
+          <img src="${g.selected_asset_url}" alt="Discovery Template">
+          <div class="gk-field" id="gkArtist"></div>
+          <div class="gk-field" id="gkSong"></div>
+          <div class="gk-field" id="gkGenre"></div>
+          <div class="gk-field" id="gkSoundsLike"></div>
+          <div class="gk-field" id="gkWhyDig"></div>
+          <div class="gk-field" id="gkRating"></div>
+        </div>
+        <div class="action-row" style="margin-top:10px;">
+          <button class="action-btn secondary" id="downloadGraphicBtn">Download PNG</button>
+        </div>
+      </div>`;
+    } else if (g.selected_asset_url) {
+      html += `<div class="draft-card" style="margin-top:14px;"><h3>Reference art (compositing only wired up for the Discovery Template)</h3>
+        <img src="${g.selected_asset_url}" alt="${g.selected_asset_name || 'selected artwork'}" style="width:100%;border-radius:8px;border:1px solid var(--border);">
+      </div>`;
+    }
+    html += `<div class="draft-card" style="margin-top:14px;"><h3>Graphic Brief (text fields)</h3>
+      <div class="gp-field"><b>Artist</b>${g.artist || ''}</div>
+      <div class="gp-field"><b>Song</b>${g.song || ''}</div>
+      <div class="gp-field"><b>Genre</b>${g.genre || ''}</div>
+      <div class="gp-field"><b>Sounds Like</b>${g.sounds_like || ''}</div>
+      <div class="gp-rating">Kitty Rating: ${g.kitty_rating || '?'} / 10</div>
+      <div class="gp-quote">${g.why_we_dig_it || ''}</div>
+    </div>`;
   }
 
   if (generatedDrafts.facebook || generatedDrafts.instagram || generatedDrafts.graphic) {
@@ -356,6 +383,70 @@ function renderDrafts() {
   if (approveBtn) approveBtn.addEventListener('click', approveDraft);
   if (reviseBtn) reviseBtn.addEventListener('click', showReviseBox);
   if (rejectBtn) rejectBtn.addEventListener('click', rejectDraft);
+
+  const gkPoster = document.getElementById('gkPoster');
+  if (gkPoster && generatedDrafts.graphic) {
+    populatePosterOverlay(generatedDrafts.graphic);
+  }
+}
+
+/**
+ * Fills the positioned overlay fields on top of the real discovery-template.png.
+ * These exact percentages/clamp values came from Joey's own already-tuned
+ * template page, not guessed — should already line up correctly.
+ */
+/**
+ * why_we_dig_it gets its own setter: the server already enforces a 125-char
+ * hard limit, but this steps the font size down within that range so longer
+ * (still-valid) text doesn't crowd the 4-line clamp as tightly. Scaled to
+ * this template's actual established max (~19px from the CSS clamp), not
+ * an arbitrary size — text under 95 chars keeps the normal responsive clamp.
+ */
+function setWhyDigText(text) {
+  const el = document.getElementById('gkWhyDig');
+  if (!el) return;
+  el.textContent = text || '';
+  const len = (text || '').length;
+  if (len <= 95) {
+    el.style.fontSize = ''; // let the CSS clamp() handle it normally
+  } else if (len <= 115) {
+    el.style.fontSize = 'clamp(8px, 0.95vw, 17px)';
+  } else {
+    el.style.fontSize = 'clamp(7px, 0.85vw, 15px)';
+  }
+}
+
+function populatePosterOverlay(g) {
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text || '';
+  };
+  setText('gkArtist', g.artist);
+  setText('gkSong', g.song);
+  setText('gkGenre', g.genre);
+  setText('gkSoundsLike', g.sounds_like);
+  setWhyDigText(g.why_we_dig_it);
+  setText('gkRating', String(g.kitty_rating || '').split('/')[0]);
+
+  const downloadBtn = document.getElementById('downloadGraphicBtn');
+  if (downloadBtn) {
+    downloadBtn.addEventListener('click', async () => {
+      const poster = document.getElementById('gkPoster');
+      downloadBtn.textContent = 'Rendering...';
+      downloadBtn.disabled = true;
+      try {
+        const canvas = await html2canvas(poster, { backgroundColor: '#000', scale: 2, useCORS: true });
+        const link = document.createElement('a');
+        link.download = `korndog-crate-digs-${(g.artist || 'post').replace(/\s+/g, '-').toLowerCase()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (err) {
+        alert('Download failed: ' + err.message);
+      }
+      downloadBtn.textContent = 'Download PNG';
+      downloadBtn.disabled = false;
+    });
+  }
 }
 
 function showReviseBox() {
