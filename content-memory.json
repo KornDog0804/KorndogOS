@@ -2,11 +2,24 @@
   "_meta": {
     "name": "KornDog Content Memory",
     "description": "Prevents repetition across posts. Each generator should append here after Joey approves a post — never write an unapproved draft into this file. This grows constantly, unlike kornbrain.json, so it lives separately.",
-    "last_updated": "2026-07-26"
+    "last_updated": "2026-07-27"
   },
-  "recent_posts": [],
+  "recent_posts": [
+    {
+      "id": "q-2026-w-joeysear-sleeptoken",
+      "feature_id": "joeys_ear",
+      "feature_name": "Joey's Ear",
+      "artist": "Sleep Token",
+      "published_at": "2026-07-27T04:06:13.114Z"
+    }
+  ],
   "recent_topics_used": [],
-  "recent_artists_used": [],
+  "recent_artists_used": [
+    {
+      "name": "Sleep Token",
+      "last_used": "2026-07-27"
+    }
+  ],
   "recent_questions_used": [],
   "recent_products_promoted": [],
   "topics_to_avoid_for_now": [],
