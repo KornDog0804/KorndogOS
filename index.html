@@ -86,6 +86,16 @@
   .reasoning-body li { font-size: 13px; color: var(--gray); margin-bottom: 6px; line-height: 1.4; }
 
   .disclosure { font-size: 11.5px; color: var(--gray); background: var(--purple-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 16px; line-height: 1.5; }
+
+  .asset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (min-width: 620px) { .asset-grid { grid-template-columns: repeat(4, 1fr); } }
+  .asset-tile { background: var(--purple-2); border: 2px solid var(--border); border-radius: 10px; padding: 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .asset-tile:hover { border-color: var(--lime-dim); }
+  .asset-tile.selected { border-color: var(--lime); background: rgba(127,212,26,0.1); }
+  .asset-tile img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: var(--black); }
+  .asset-tile-label { font-size: 10.5px; color: var(--gray); text-align: center; line-height: 1.3; }
+  .asset-tile.selected .asset-tile-label { color: var(--lime); }
+  .asset-picker-note { font-size: 12px; color: var(--gray); margin-top: 10px; margin-bottom: 0; }
   .disclosure b { color: var(--lime); }
   .error-box { background: rgba(255,122,138,0.1); border: 1px solid var(--red); color: var(--red); border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 10px; }
   .loading { display: flex; align-items: center; gap: 8px; color: var(--gray); font-size: 13px; padding: 12px 0; }
@@ -134,6 +144,7 @@ const STATUS_LABELS = {
 
 let state = null; // { brief, suggestion }
 let generatedDrafts = null;
+let selectedAssetId = null;
 let currentMode = 'preview'; // safe default — must be explicitly switched to 'live' to write anything
 
 document.getElementById('modePreviewBtn').addEventListener('click', () => setMode('preview'));
@@ -162,6 +173,7 @@ async function loadForDate(dateStr) {
   const container = document.getElementById('boothContent');
   container.innerHTML = `<div class="loading"><div class="spinner"></div>Loading ${dateStr}...</div>`;
   generatedDrafts = null;
+  selectedAssetId = null;
   try {
     state = await fetchState(dateStr);
     renderBooth();
@@ -208,7 +220,23 @@ function renderBooth() {
   }
 
   if (canGenerate) {
+    const options = r.asset_options || [];
     html += `
+      <div class="card">
+        <p class="card-title">Pick your artwork</p>
+        <div class="asset-grid">`;
+    for (const asset of options) {
+      const isSelected = selectedAssetId === asset.id;
+      html += `
+          <button class="asset-tile ${isSelected ? 'selected' : ''}" data-asset-id="${asset.id}">
+            <img src="${asset.url}" alt="${asset.name}" loading="lazy">
+            <span class="asset-tile-label">${asset.name}</span>
+          </button>`;
+    }
+    html += `
+        </div>
+        <p class="asset-picker-note">${selectedAssetId ? `Selected: ${(options.find(a => a.id === selectedAssetId) || {}).name || selectedAssetId}` : 'Tap one to use it for this post. Optional — you can generate without picking one.'}</p>
+      </div>
       <div class="action-row">
         <button class="action-btn" id="genCaptionBtn">Generate Caption</button>
         <button class="action-btn secondary" id="genGraphicBtn">Generate Graphic</button>
@@ -228,6 +256,13 @@ function renderBooth() {
   document.getElementById('reasonToggle').addEventListener('click', (e) => {
     e.currentTarget.classList.toggle('open');
     document.getElementById('reasonBody').classList.toggle('open');
+  });
+  document.querySelectorAll('.asset-tile').forEach(tile => {
+    tile.addEventListener('click', () => {
+      const id = tile.dataset.assetId;
+      selectedAssetId = (selectedAssetId === id) ? null : id; // tap again to deselect
+      renderBooth();
+    });
   });
   if (canGenerate) {
     document.getElementById('genCaptionBtn').addEventListener('click', generateCaption);
@@ -267,6 +302,10 @@ async function generateGraphic() {
     });
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || 'generate-graphic-brief failed');
+    const options = state.brief.asset_options || [];
+    const chosen = selectedAssetId ? options.find(a => a.id === selectedAssetId) : null;
+    result.selected_asset_url = chosen ? chosen.url : null;
+    result.selected_asset_name = chosen ? chosen.name : null;
     generatedDrafts = generatedDrafts || {};
     generatedDrafts.graphic = result;
     statusEl.innerHTML = '';
@@ -285,7 +324,11 @@ function renderDrafts() {
 
   if (generatedDrafts.graphic) {
     const g = generatedDrafts.graphic;
-    html += `<div class="draft-card" style="margin-top:14px;"><h3>Graphic Preview (brief, not a rendered image)</h3>
+    const refImage = g.selected_asset_url
+      ? `<img src="${g.selected_asset_url}" alt="${g.selected_asset_name || 'selected artwork'}" style="width:100%;border-radius:8px;margin-bottom:14px;border:1px solid var(--border);">`
+      : `<p class="asset-picker-note">No artwork selected above — text fields only.</p>`;
+    html += `<div class="draft-card" style="margin-top:14px;"><h3>Graphic Preview (brief + reference art, not a composited image)</h3>
+      ${refImage}
       <div class="graphic-preview">
         <div class="gp-header">KornDog Records — Artist Discovery</div>
         <div class="gp-title">Zombie Kitty's Crate Digs</div>

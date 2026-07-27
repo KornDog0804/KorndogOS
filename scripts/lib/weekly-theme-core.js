@@ -129,6 +129,15 @@ function buildBrief(kornbrain, queue, contentMemory, targetDate) {
   }
   reasoning.push('Approval required before anything publishes');
 
+  const assetLibrary = (kornbrain.visual_identity && kornbrain.visual_identity.logo_assets && kornbrain.visual_identity.logo_assets.asset_library) || [];
+  // Relevant-to-this-feature assets first, everything else after — nothing is ever hidden,
+  // just ordered so the likely pick is at the top of the list.
+  const assetOptions = [...assetLibrary].sort((a, b) => {
+    const aMatch = (a.use_for || []).includes(resolvedFeatureId) ? 0 : 1;
+    const bMatch = (b.use_for || []).includes(resolvedFeatureId) ? 0 : 1;
+    return aMatch - bMatch;
+  });
+
   const brief = {
     date: dateStr,
     day: dayName,
@@ -139,6 +148,7 @@ function buildBrief(kornbrain, queue, contentMemory, targetDate) {
     source_requirements: isQuietDay ? [] : buildSourceRequirements(daySchedule, dayName),
     avoid,
     website_features_allowed: websiteFeaturesAllowed,
+    asset_options: assetOptions,
     live_platform_state_note: 'Fetch platform-state.json for any current numbers — do not rely on values baked into a prior brief.',
     approval_required: approvalRequired,
     status,

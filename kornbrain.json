@@ -1,11 +1,11 @@
 {
   "_meta": {
     "name": "KornDog Brand Brain",
-    "version": "1.7",
+    "version": "1.8",
     "schema_version": "1.0",
     "default_language": "en-US",
     "description": "Single source of truth for KornDog Records brand identity, voice, and content rules. Consumed by Social Engine, Vault, and Broadcast Booth.",
-    "last_updated": "2026-07-26 (v1.7)",
+    "last_updated": "2026-07-27 (v1.8)",
     "usage_note": "Every generator should fetch this file, or its relevant section, and inject it into the system prompt before generating content. Do not hardcode voice, color, tagline, schedule, or mascot rules inside individual tools. Point all generators to this file. Time-sensitive/upcoming content (like a specific week's featured post) belongs in queue.json, not here.",
     "schema_version_note": "version tracks content changes (new fields, corrections). schema_version tracks structural/shape changes — bump this only when the JSON structure itself changes in a way that could break a consumer expecting the old shape (e.g. a field moves, renames, or changes type)."
   },
@@ -157,22 +157,32 @@
       "canonical_asset_required": true
     },
     "logo_assets": {
-      "korndog_wordmark_banner": "korndog-records-site/images/korndog-banner.png",
+      "korndog_wordmark_banner": "https://korndogrecords.com/images/korndog-banner.png",
       "korndog_wordmark_banner_note": "Wide-format graffiti-style wordmark: green/purple 'KORNDOG RECORDS' on purple brick texture. Confirmed via repo 2026-07-26.",
-      "korndog_mascot_icon": "korndog-records-site/images/Screenshot_20250831-144625.png",
+      "korndog_mascot_icon": "https://korndogrecords.com/images/Screenshot_20250831-144625.png",
       "korndog_mascot_icon_note": "Circular badge logo — corndog character with sunglasses and mic. This is the recurring icon-format mark, reused as a small badge inside korndog-jukebox-bg.png (top-left and bottom-right). Use this for square/icon placements; use the banner for wide header placements.",
       "zombie_kitty_template": "https://korndogrecords.com/images/3817.png",
       "zombie_kitty_template_note": "Confirmed live on homepage widget as of 2026-07-26. Also stored in repo as korndog-records-site/images/3817.png.",
-      "zombie_kitty_variant_sprites": "korndog-records-site/images/1000049177-removebg-preview.png",
+      "zombie_kitty_variant_sprites": "https://korndogrecords.com/images/1000049177-removebg-preview.png",
       "zombie_kitty_variant_sprites_note": "6-panel sheet of color/damage variants (rose/cream, purple, neon-green outline, blood-splatter, tie-dye, patchwork). Not a single canonical logo — a variant set for different contexts/moods.",
-      "kitty_whatnot_shows_asset": "korndog-records-site/images/kitty-whatnot-shows.png",
+      "kitty_whatnot_shows_asset": "https://korndogrecords.com/images/kitty-whatnot-shows.png",
       "kitty_whatnot_shows_note": "Zombie Kitty holding a record with a $10 BIN price tag — used specifically for Whatnot show promotion graphics.",
-      "discovery_template": "korndog-records-site/images/discovery-template.png",
+      "discovery_template": "https://korndogrecords.com/images/discovery-template.png",
       "discovery_template_note": "The actual Zombie Kitty's Crate Digs graphic template with Artist/Start With/Genre/Sounds Like fields and Kitty Rating skulls. This is what Broadcast Booth's 'Generate Graphic' should populate for Tuesday/Thursday posts.",
-      "jukebox_bg_template": "korndog-records-site/images/korndog-jukebox-bg.png",
-      "instagram_icon": "korndog-records-site/images/korndog-banner.png",
+      "jukebox_bg_template": "https://korndogrecords.com/images/korndog-jukebox-bg.png",
+      "instagram_icon": "https://korndogrecords.com/images/korndog-banner.png",
       "instagram_icon_note": "Confirmed 2026-07-26: the live IG profile picture for @korndogrecords is a square crop of the korndog-banner.png wordmark, not a separate dedicated asset. (Note: korndogrecords24 — a different, non-brand account — uses korndog-storyteller-kitty.png as its icon; not relevant to Broadcast Booth.)",
-      "usage_note": "Do not allow an image generator to recreate the mascots or logos from text when an approved canonical asset exists — always reference these files instead."
+      "usage_note": "Do not allow an image generator to recreate the mascots or logos from text when an approved canonical asset exists — always reference these files instead.",
+      "asset_library": [
+        { "id": "discovery_template", "name": "Crate Digs Discovery Template", "url": "https://korndogrecords.com/images/discovery-template.png", "use_for": ["crate_digs"] },
+        { "id": "zombie_kitty_template", "name": "Zombie Kitty (canonical)", "url": "https://korndogrecords.com/images/3817.png", "use_for": ["crate_digs", "vinyl_therapy", "joeys_ear"] },
+        { "id": "zombie_kitty_variants", "name": "Zombie Kitty — 6 variant sprites", "url": "https://korndogrecords.com/images/1000049177-removebg-preview.png", "use_for": ["crate_digs"] },
+        { "id": "kitty_whatnot", "name": "Zombie Kitty — Whatnot / $10 Bin", "url": "https://korndogrecords.com/images/kitty-whatnot-shows.png", "use_for": ["for_sale_friday"] },
+        { "id": "korndog_banner", "name": "KornDog Wordmark Banner", "url": "https://korndogrecords.com/images/korndog-banner.png", "use_for": ["whats_spinning_today", "korndog_question_of_the_week", "for_sale_friday", "quiet"] },
+        { "id": "korndog_mascot", "name": "KornDog Mascot Icon", "url": "https://korndogrecords.com/images/Screenshot_20250831-144625.png", "use_for": ["whats_spinning_today", "korndog_question_of_the_week", "for_sale_friday"] },
+        { "id": "jukebox_bg", "name": "Jukebox Scene Background", "url": "https://korndogrecords.com/images/korndog-jukebox-bg.png", "use_for": ["whats_spinning_today"] }
+      ],
+      "asset_library_note": "Structured list for Broadcast Booth's asset picker UI. 'use_for' is a hint (which feature_ids this asset suits), not a hard restriction — Joey can pick any asset for any post. Add new entries here as new templates/art get created; keep this in sync with the individual named fields above."
     },
     "hashtags_standard": ["#KornDogRecords", "#VinylTherapy", "#VinylCommunity"],
     "hashtag_rules": {
