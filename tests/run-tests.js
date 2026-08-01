@@ -484,6 +484,64 @@ async function testLockTopic() {
   });
 }
 
+
+
+// ============================================================
+// Tests: sync-ghostkernel.js
+// ============================================================
+
+async function testSyncGhostKernel() {
+  console.log('\nsync-ghostkernel.js');
+  const { syncGhostKernel, normalizeSnapshot } = require('../netlify/functions/sync-ghostkernel');
+  const env = {
+    GITHUB_TOKEN: 'token',
+    GITHUB_REPO: 'KornDog0804/KorndogOS',
+    GITHUB_BRANCH: 'main',
+    GHOSTKERNEL_SYNC_KEY: 'secret'
+  };
+
+  const body = {
+    generated_at: '2026-08-01T04:30:00Z',
+    ghost_brain: {
+      headline: 'Every time you play Killswitch Engage, Chevelle follows',
+      subtext: 'Ghost Brain followed the pattern.',
+      action_label: 'Start Rabbit Hole',
+      seed_songs: [{ artist: 'Chevelle', title: 'The Red', play_count: 4 }]
+    },
+    recently_haunted: [{ artist: 'Incubus', title: 'Wish You Were Here', completion_percent: 96 }],
+    top_artists: [{ name: 'Fuel', play_count: 12 }],
+    suggested_topics: [{ artist: 'Incubus', title: 'Wish You Were Here', reason: 'Recent meaningful listen', best_for: ['whats_spinning_today'] }]
+  };
+
+  await test('normalizes and writes one sanitized GhostKernel state file', async () => {
+    const { fetchImpl, files, puts } = mockGithubContentsApi({ 'ghostkernel-state.json': loadJson('ghostkernel-state.json') });
+    const result = await syncGhostKernel(env, body, 'secret', fetchImpl);
+    assert.strictEqual(result.success, true);
+    assert.strictEqual(puts.length, 1);
+    assert.strictEqual(puts[0].filename, 'ghostkernel-state.json');
+    assert.strictEqual(files['ghostkernel-state.json'].recently_haunted[0].artist, 'Incubus');
+    assert.strictEqual(files['ghostkernel-state.json'].ghost_brain.seed_songs[0].title, 'The Red');
+  });
+
+  await test('rejects a bad sync key before any GitHub write', async () => {
+    const { fetchImpl, puts } = mockGithubContentsApi({ 'ghostkernel-state.json': loadJson('ghostkernel-state.json') });
+    await assert.rejects(() => syncGhostKernel(env, body, 'wrong', fetchImpl), /Unauthorized/);
+    assert.strictEqual(puts.length, 0);
+  });
+
+  await test('rejects an empty snapshot instead of committing junk', async () => {
+    assert.throws(() => normalizeSnapshot({ generated_at: '2026-08-01T04:30:00Z' }), /no usable/);
+  });
+
+  await test('same generated_at is treated as unchanged and makes no PUT', async () => {
+    const existing = normalizeSnapshot(body, new Date('2026-08-01T04:31:00Z'));
+    const { fetchImpl, puts } = mockGithubContentsApi({ 'ghostkernel-state.json': existing });
+    const result = await syncGhostKernel(env, body, 'secret', fetchImpl);
+    assert.strictEqual(result.unchanged, true);
+    assert.strictEqual(puts.length, 0);
+  });
+}
+
 // ============================================================
 // Run everything
 // ============================================================
@@ -495,6 +553,7 @@ async function testLockTopic() {
   await testGenerateGraphicBrief();
   await testApprovePost();
   await testLockTopic();
+  await testSyncGhostKernel();
 
   console.log(`\n${passed} passed, ${failed} failed.`);
   if (failed > 0) {

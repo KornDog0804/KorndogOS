@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "description": "Structural schema for ghostkernel-state.json.",
+  "type": "object",
+  "required": [
+    "_meta",
+    "source",
+    "generated_at",
+    "ghost_brain",
+    "recently_haunted",
+    "top_artists",
+    "suggested_topics"
+  ],
+  "properties": {
+    "_meta": {
+      "type": "object",
+      "required": [
+        "name",
+        "schema_version",
+        "last_updated"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "ghostkernel"
+      ]
+    },
+    "recently_haunted": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "artist",
+          "title"
+        ]
+      }
+    },
+    "top_artists": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "play_count"
+        ]
+      }
+    },
+    "suggested_topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "artist",
+          "title",
+          "reason"
+        ]
+      }
+    }
+  }
+}

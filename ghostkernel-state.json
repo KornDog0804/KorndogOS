@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "name": "GhostKernel Bridge State",
+    "schema_version": "1.0",
+    "description": "Sanitized listening intelligence exported from GhostKernel for KornOS suggestions. Never auto-publishes.",
+    "last_updated": null
+  },
+  "source": "ghostkernel",
+  "generated_at": null,
+  "ghost_brain": null,
+  "recently_haunted": [],
+  "top_artists": [],
+  "suggested_topics": []
+}

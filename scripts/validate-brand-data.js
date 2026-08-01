@@ -35,6 +35,7 @@ const PAIRS = [
   ['platform-state.schema.json', 'platform-state.json'],
   ['queue.schema.json', 'queue.json'],
   ['content-memory.schema.json', 'content-memory.json'],
+  ['ghostkernel-state.schema.json', 'ghostkernel-state.json'],
 ];
 
 let hadFailure = false;

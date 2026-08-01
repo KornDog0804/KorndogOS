@@ -66,7 +66,10 @@ async function resolveBroadcastState(env, dateStr, fetchImpl = fetch) {
     fetchJson(rawUrl(repo, branch, dataPath, 'queue.json'), fetchImpl),
     fetchJson(rawUrl(repo, branch, dataPath, 'content-memory.json'), fetchImpl)
   ]);
-  const fallbackData = await fetchJsonOptional(rawUrl(repo, branch, dataPath, 'fallback-candidates.json'), fetchImpl);
+  const [fallbackData, ghostkernelState] = await Promise.all([
+    fetchJsonOptional(rawUrl(repo, branch, dataPath, 'fallback-candidates.json'), fetchImpl),
+    fetchJsonOptional(rawUrl(repo, branch, dataPath, 'ghostkernel-state.json'), fetchImpl)
+  ]);
 
   const targetDate = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
   const brief = buildBrief(kornbrain, queue, contentMemory, targetDate);
@@ -77,7 +80,7 @@ async function resolveBroadcastState(env, dateStr, fetchImpl = fetch) {
     suggestion = await buildSuggestion(kornbrain, queue, contentMemory, fallbackData, targetDate, fetchImpl);
   }
 
-  return { brief, suggestion };
+  return { brief, suggestion, ghostkernel_state: ghostkernelState };
 }
 
 exports.handler = async (event) => {

@@ -174,13 +174,6 @@ generation is wired up anywhere in this project. The Booth shows a styled
 CSS mock of the discovery-template layout using those fields, which is a
 preview of the copy, not the final graphic.
 
-## Media Assistant UI (v2)
+## GhostKernel bridge
 
-The default `index.html` is now a mobile-first KornDog Media Assistant rather than a developer-heavy dashboard.
-
-- **Today**: one clear mission and next action
-- **Week**: seven-day schedule with tap-to-open days
-- **Templates**: approved Brand Brain assets in one vault
-- **Tools**: KornDog site, Discogs, Whatnot, Fourthwall, Instagram, plus a device-saved GhostKernel shortcut
-
-The existing Netlify functions, preview/live safety controls, topic locking, caption generation, graphic generation, approval flow, and repo writes remain intact underneath the simplified interface.
+`netlify/functions/sync-ghostkernel.js` receives a sanitized listening snapshot from the GhostKernel Android app and commits it to `ghostkernel-state.json`. The endpoint requires the private `GHOSTKERNEL_SYNC_KEY` header and keeps the GitHub token server-side in Netlify. `get-broadcast-state.js` returns the latest snapshot as `ghostkernel_state` for the Media Assistant UI.
