@@ -280,6 +280,24 @@ async function loadForDate(dateStr) {
   try {
     state = await fetchState(dateStr);
     renderBooth();
+
+    const autoWriteDate = localStorage.getItem('korndogAutoWriteDate');
+    if (
+      autoWriteDate === dateStr &&
+      state.brief &&
+      state.brief.status === 'ready_from_queue' &&
+      state.brief.queued_post
+    ) {
+      localStorage.removeItem('korndogAutoWriteDate');
+
+      setTimeout(() => {
+        generateCaption();
+        document.getElementById('artworkSection')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }, 450);
+    }
   } catch (err) {
     container.innerHTML = `<div class="error-box">Could not load today's post: ${err.message}<br><br>Check that get-broadcast-state.js is deployed and GITHUB_REPO is set correctly in your Netlify environment variables.</div>`;
   }
@@ -323,7 +341,7 @@ function renderCreatePostPanel(r) {
           <label class="asset-picker-note">Notes / context (for Question of the Week or For Sale Friday, put the actual question or item details here)</label>
           <textarea id="cpImportance" class="revise-input" style="width:100%;margin-bottom:10px;">${createPostPrefill && createPostPrefill.importance ? createPostPrefill.importance : ''}</textarea>
           <div class="action-row">
-            <button class="action-btn" id="cpLockBtn">${currentMode === 'preview' ? 'Preview Lock' : 'Lock Topic (writes to repo)'}</button>
+            <button class="action-btn" id="cpLockBtn">${currentMode === 'preview' ? 'Preview My Post Setup' : 'Lock Topic & Write My Post'}</button>
           </div>
           <div id="cpStatus"></div>
         </div>
@@ -408,6 +426,7 @@ function renderBooth() {
 async function submitLockTopic() {
   const statusEl = document.getElementById('cpStatus');
   const isDryRun = currentMode === 'preview';
+
   const body = {
     date: state.brief.date,
     feature_id: document.getElementById('cpFeature').value,
@@ -416,26 +435,127 @@ async function submitLockTopic() {
     importance: document.getElementById('cpImportance').value.trim() || null,
     dryRun: isDryRun
   };
-  statusEl.innerHTML = `<div class="loading"><div class="spinner"></div>${isDryRun ? 'Checking...' : 'Writing to queue.json...'}</div>`;
+
+  statusEl.innerHTML = `
+    <div class="loading">
+      <div class="spinner"></div>
+      ${isDryRun ? 'Preparing your post setup...' : 'Locking the topic and preparing your post...'}
+    </div>`;
+
   try {
     const res = await fetch(`${FUNCTIONS_BASE}/lock-topic`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
     });
+
     const result = await res.json();
-    if (!res.ok) throw new Error(result.error || 'lock-topic failed');
+    if (!res.ok) throw new Error(result.error || 'Could not lock the topic');
 
     if (result.dryRun) {
-      statusEl.innerHTML = `<div class="approved-banner" style="border-color:var(--lime-dim);">🟢 Preview only — nothing written. Would create:<pre style="margin-top:10px;background:#0D0614;padding:10px;border-radius:6px;font-size:11.5px;overflow-x:auto;">${JSON.stringify(result.preview.newEntry, null, 2)}</pre></div>`;
+      const entry = result.preview.newEntry;
+      const topic = [entry.artist, entry.song].filter(Boolean).join(' — ')
+        || entry.importance
+        || 'Your selected topic';
+
+      statusEl.innerHTML = `
+        <div class="approved-banner" style="border-color:var(--lime-dim);">
+          <div style="font-size:18px;font-weight:800;margin-bottom:8px;">
+            Your post setup looks good.
+          </div>
+
+          <div style="margin-bottom:5px;">
+            <b>Feature:</b> ${entry.feature_name}
+          </div>
+
+          <div style="margin-bottom:5px;">
+            <b>Topic:</b> ${topic}
+          </div>
+
+          ${entry.importance && entry.importance !== topic ? `
+            <div style="margin-bottom:12px;">
+              <b>Notes:</b> ${entry.importance}
+            </div>
+          ` : ''}
+
+          <p style="margin:12px 0;color:var(--gray);line-height:1.45;">
+            Nothing has been saved yet. Press the green button and KornOS will
+            lock this topic, reload today’s mission, and write the finished post.
+          </p>
+
+          <button class="action-btn" id="confirmLockAndWrite" style="width:100%;">
+            Lock Topic & Write My Post
+          </button>
+
+          <details class="details-drawer" style="margin-top:12px;">
+            <summary>Technical details</summary>
+            <pre style="margin-top:10px;background:#0D0614;padding:10px;border-radius:6px;font-size:11px;overflow-x:auto;">${JSON.stringify(entry, null, 2)}</pre>
+          </details>
+        </div>`;
+
+      document.getElementById('confirmLockAndWrite')
+        ?.addEventListener('click', async () => {
+          const button = document.getElementById('confirmLockAndWrite');
+          button.disabled = true;
+          button.textContent = 'Locking Topic...';
+
+          try {
+            const liveRes = await fetch(`${FUNCTIONS_BASE}/lock-topic`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ...body, dryRun: false })
+            });
+
+            const liveResult = await liveRes.json();
+
+            if (!liveRes.ok) {
+              throw new Error(liveResult.error || 'Could not lock the topic');
+            }
+
+            currentMode = 'live';
+            localStorage.setItem('korndogAutoWriteDate', state.brief.date);
+
+            statusEl.innerHTML = `
+              <div class="approved-banner">
+                ✓ Topic locked. KornOS is writing your post now...
+              </div>`;
+
+            createPostOpen = false;
+            createPostPrefill = null;
+
+            setTimeout(() => loadForDate(state.brief.date), 500);
+          } catch (error) {
+            button.disabled = false;
+            button.textContent = 'Try Again';
+            statusEl.innerHTML += `
+              <div class="error-box">${error.message}</div>`;
+          }
+        });
+
     } else {
-      statusEl.innerHTML = `<div class="approved-banner">✓ Locked. Reloading...</div>`;
+      currentMode = 'live';
+      localStorage.setItem('korndogAutoWriteDate', state.brief.date);
+
+      statusEl.innerHTML = `
+        <div class="approved-banner">
+          ✓ Topic locked. KornOS is writing your post now...
+        </div>`;
+
       createPostOpen = false;
       createPostPrefill = null;
-      setTimeout(() => loadForDate(state.brief.date), 800);
+
+      setTimeout(() => loadForDate(state.brief.date), 500);
     }
+
   } catch (err) {
-    statusEl.innerHTML = `<div class="error-box">${err.message}</div>`;
+    statusEl.innerHTML = `
+      <div class="error-box">
+        Could not prepare the post: ${err.message}
+      </div>`;
   }
-}async function generateCaption() {
+}
+
+async function generateCaption() {
   const statusEl = document.getElementById('genStatus');
   statusEl.innerHTML = `<div class="loading"><div class="spinner"></div>Writing in ${state.brief.voice_profile} voice...</div>`;
   try {
@@ -481,66 +601,158 @@ async function generateGraphic() {
   }
 }
 
+async function copyFinishedPost(value, button) {
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const temp = document.createElement('textarea');
+    temp.value = value;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand('copy');
+    temp.remove();
+  }
+
+  const original = button.textContent;
+  button.textContent = 'Copied!';
+  setTimeout(() => button.textContent = original, 1500);
+}
+
 function renderDrafts() {
   const area = document.getElementById('draftsArea');
-  let html = '<div class="draft-grid">';
-  if (generatedDrafts.facebook) html += `<div class="draft-card"><h3>Facebook Draft</h3><div class="draft-text">${generatedDrafts.facebook}</div></div>`;
-  if (generatedDrafts.instagram) html += `<div class="draft-card"><h3>Instagram Draft</h3><div class="draft-text">${generatedDrafts.instagram}</div></div>`;
-  html += '</div>';
+  if (!area || !generatedDrafts) return;
+
+  let html = '';
+
+  if (generatedDrafts.facebook) {
+    html += `
+      <div class="draft-card">
+        <h3 style="margin-bottom:4px;">Ready-to-Post Facebook Caption</h3>
+        <p class="asset-picker-note" style="margin-bottom:12px;">
+          This is the finished post. Copy it and paste it directly into Facebook.
+        </p>
+
+        <div class="draft-text"
+             style="white-space:pre-wrap;line-height:1.55;">
+          ${generatedDrafts.facebook}
+        </div>
+
+        <button class="action-btn copy-finished-post"
+                data-copy-platform="facebook"
+                style="width:100%;margin-top:14px;">
+          Copy Facebook Post
+        </button>
+      </div>`;
+  }
+
+  if (generatedDrafts.instagram) {
+    html += `
+      <div class="draft-card" style="margin-top:14px;">
+        <h3 style="margin-bottom:4px;">Ready-to-Post Instagram Caption</h3>
+        <p class="asset-picker-note" style="margin-bottom:12px;">
+          Copy this version when posting to Instagram.
+        </p>
+
+        <div class="draft-text"
+             style="white-space:pre-wrap;line-height:1.55;">
+          ${generatedDrafts.instagram}
+        </div>
+
+        <button class="action-btn copy-finished-post"
+                data-copy-platform="instagram"
+                style="width:100%;margin-top:14px;">
+          Copy Instagram Post
+        </button>
+      </div>`;
+  }
 
   if (generatedDrafts.graphic) {
     const g = generatedDrafts.graphic;
-    if (g.selected_asset_url && g.selected_asset_id === 'discovery_template') {
-      html += `<div class="draft-card" style="margin-top:14px;">
-        <h3>Composited Graphic (drawn onto your real template)</h3>
-        <div class="gk-poster" id="gkPoster">
-          <img src="${g.selected_asset_url}" alt="Discovery Template">
-          <div class="gk-field" id="gkArtist"></div>
-          <div class="gk-field" id="gkSong"></div>
-          <div class="gk-field" id="gkGenre"></div>
-          <div class="gk-field" id="gkSoundsLike"></div>
-          <div class="gk-field" id="gkWhyDig"></div>
-          <div class="gk-field" id="gkRating"></div>
-        </div>
-        <div class="action-row" style="margin-top:10px;">
-          <button class="action-btn secondary" id="downloadGraphicBtn">Download PNG</button>
-        </div>
-      </div>`;
-    } else if (g.selected_asset_url) {
-      html += `<div class="draft-card" style="margin-top:14px;"><h3>Reference art (compositing only wired up for the Discovery Template)</h3>
-        <img src="${g.selected_asset_url}" alt="${g.selected_asset_name || 'selected artwork'}" style="width:100%;border-radius:8px;border:1px solid var(--border);">
-      </div>`;
+
+    if (
+      g.selected_asset_url &&
+      g.selected_asset_id === 'discovery_template'
+    ) {
+      html += `
+        <div class="draft-card" style="margin-top:14px;">
+          <h3>Graphic Preview</h3>
+          <div class="gk-poster" id="gkPoster">
+            <img src="${g.selected_asset_url}" alt="Discovery Template">
+            <div class="gk-field" id="gkArtist"></div>
+            <div class="gk-field" id="gkSong"></div>
+            <div class="gk-field" id="gkGenre"></div>
+            <div class="gk-field" id="gkSounds"></div>
+            <div class="gk-field" id="gkRating"></div>
+            <div class="gk-field" id="gkQuote"></div>
+          </div>
+        </div>`;
+    } else {
+      html += `
+        <div class="graphic-preview" style="margin-top:14px;">
+          <div class="gp-title">Graphic Notes</div>
+          <div class="gp-field"><b>Artist</b>${g.artist || ''}</div>
+          <div class="gp-field"><b>Song</b>${g.song || ''}</div>
+          <div class="gp-field"><b>Genre</b>${g.genre || ''}</div>
+          <div class="gp-field"><b>Sounds Like</b>${g.sounds_like || ''}</div>
+          <div class="gp-rating">Kitty Rating: ${g.kitty_rating || '?'} / 10</div>
+          <div class="gp-quote">${g.why_we_dig_it || ''}</div>
+        </div>`;
     }
-    html += `<div class="draft-card" style="margin-top:14px;"><h3>Graphic Brief (text fields)</h3>
-      <div class="gp-field"><b>Artist</b>${g.artist || ''}</div>
-      <div class="gp-field"><b>Song</b>${g.song || ''}</div>
-      <div class="gp-field"><b>Genre</b>${g.genre || ''}</div>
-      <div class="gp-field"><b>Sounds Like</b>${g.sounds_like || ''}</div>
-      <div class="gp-rating">Kitty Rating: ${g.kitty_rating || '?'} / 10</div>
-      <div class="gp-quote">${g.why_we_dig_it || ''}</div>
-    </div>`;
   }
 
-  if (generatedDrafts.facebook || generatedDrafts.instagram || generatedDrafts.graphic) {
-    html += `<div class="action-row" style="margin-top:16px;">
-      <button class="action-btn" id="approveBtn">${currentMode === 'preview' ? 'Preview Approve' : 'Approve (writes to repo)'}</button>
-      <button class="action-btn secondary" id="reviseBtn">Revise</button>
-      <button class="action-btn danger" id="rejectBtn">Reject</button>
-    </div><div id="reviseArea"></div><div id="approveArea"></div>`;
+  if (
+    generatedDrafts.facebook ||
+    generatedDrafts.instagram ||
+    generatedDrafts.graphic
+  ) {
+    html += `
+      <div class="action-row" style="margin-top:16px;">
+        <button class="action-btn secondary" id="reviseBtn">
+          Change Something
+        </button>
+
+        <button class="action-btn danger" id="rejectBtn">
+          Start Over
+        </button>
+
+        <button class="action-btn" id="approveBtn">
+          ${currentMode === 'preview'
+            ? 'Preview Saving This Post'
+            : 'Mark Post Approved'}
+        </button>
+      </div>
+
+      <div id="reviseArea"></div>
+      <div id="approveArea"></div>`;
   }
+
   area.innerHTML = html;
 
-  const approveBtn = document.getElementById('approveBtn');
-  const reviseBtn = document.getElementById('reviseBtn');
-  const rejectBtn = document.getElementById('rejectBtn');
-  if (approveBtn) approveBtn.addEventListener('click', approveDraft);
-  if (reviseBtn) reviseBtn.addEventListener('click', showReviseBox);
-  if (rejectBtn) rejectBtn.addEventListener('click', rejectDraft);
+  area.querySelectorAll('.copy-finished-post').forEach(button => {
+    button.addEventListener('click', () => {
+      const platform = button.dataset.copyPlatform;
+      copyFinishedPost(generatedDrafts[platform], button);
+    });
+  });
+
+  document.getElementById('approveBtn')
+    ?.addEventListener('click', approveDraft);
+
+  document.getElementById('reviseBtn')
+    ?.addEventListener('click', showReviseBox);
+
+  document.getElementById('rejectBtn')
+    ?.addEventListener('click', rejectDraft);
 
   const gkPoster = document.getElementById('gkPoster');
   if (gkPoster && generatedDrafts.graphic) {
     populatePosterOverlay(generatedDrafts.graphic);
   }
+
+  area.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
 }
 
 /**
@@ -648,9 +860,16 @@ async function approveDraft() {
     if (result.dryRun) {
       area.innerHTML = `
         <div class="approved-banner" style="border-color:var(--lime-dim);">
-          🟢 <b>Preview only — nothing was written.</b><br><br>
-          If you switched to Live Mode and approved this, here's exactly what would change:
-          <pre style="margin-top:10px;background:#0D0614;padding:10px;border-radius:6px;font-size:11.5px;overflow-x:auto;">${JSON.stringify(result.preview, null, 2)}</pre>
+          <b>Your finished post is ready.</b>
+          <p style="margin:8px 0 0;color:var(--gray);">
+            Preview Mode did not save anything. Switch to Live Mode only when
+            you want KornOS to mark the post approved in your records.
+          </p>
+
+          <details class="details-drawer" style="margin-top:12px;">
+            <summary>Technical details</summary>
+            <pre style="margin-top:10px;background:#0D0614;padding:10px;border-radius:6px;font-size:11px;overflow-x:auto;">${JSON.stringify(result.preview, null, 2)}</pre>
+          </details>
         </div>`;
     } else {
       area.innerHTML = `<div class="approved-banner">✓ Approved. queue.json marked published, content-memory.json updated — both committed to your repo just now.</div>`;
