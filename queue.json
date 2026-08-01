@@ -1,7 +1,7 @@
 {
   "_meta": {
     "name": "KornDog Content Queue",
-    "description": "Upcoming/locked posts that are scheduled but not yet published. This churns constantly \u2014 unlike kornbrain.json, which should stay stable. Broadcast Booth should check here first for a given day before falling back to suggest-topic.js logic.",
+    "description": "Upcoming/locked posts that are scheduled but not yet published. This churns constantly — unlike kornbrain.json, which should stay stable. Broadcast Booth should check here first for a given day before falling back to suggest-topic.js logic.",
     "last_updated": "2026-07-26"
   },
   "queued_posts": [
@@ -25,8 +25,8 @@
         "Joey's ear naturally following the instruments and production before focusing on the lyrics."
       ],
       "tone": "Personal, enthusiastic, observant, musician-minded, and centered on what Joey genuinely hears.",
-      "approved_facebook": "Joey's Ear \u2014 Sleep Token, 'Gods'\n\nThis is my favorite Sleep Token song and I want to tell you exactly why.\n\nPut headphones on. The production layers in this thing are stacked in ways that speakers kind of flatten out. You need them wrapped around your head to catch what's actually happening.\n\nWhen Vessel bends the guitar, there's this extra overtone that appears \u2014 not quite the note, something living just above it. I don't know if that's intentional or just physics doing something beautiful, but my ear locks onto it every time.\n\nAnd II on the kit. He's treating the trash splash and cymbals as texture, not punctuation. It's not keeping time. It's adding color. That's a different thing entirely.\n\nHonestly I heard all of that before I ever focused on what the song was actually saying. My brain just follows the instruments first. What does your ear go to first in a song \u2014 production, melody, or words?",
-      "approved_instagram": "That extra overtone when Vessel bends the guitar in 'Gods' \u2014 something appears just above the note that shouldn't technically be there.\n\nHeadphones on. II treating cymbals as texture, not time. Layers stacked deep in the production that speakers half-bury.\n\nThis one's my favorite Sleep Token song. Took a while to figure out why. Still figuring it out.\n\n#KornDogRecords #VinylTherapy #NowSpinning #ComeDigDeeper #RealMusicForWeirdPeople",
+      "approved_facebook": "Joey's Ear — Sleep Token, 'Gods'\n\nThis is my favorite Sleep Token song and I want to tell you exactly why.\n\nPut headphones on. The production layers in this thing are stacked in ways that speakers kind of flatten out. You need them wrapped around your head to catch what's actually happening.\n\nWhen Vessel bends the guitar, there's this extra overtone that appears — not quite the note, something living just above it. I don't know if that's intentional or just physics doing something beautiful, but my ear locks onto it every time.\n\nAnd II on the kit. He's treating the trash splash and cymbals as texture, not punctuation. It's not keeping time. It's adding color. That's a different thing entirely.\n\nHonestly I heard all of that before I ever focused on what the song was actually saying. My brain just follows the instruments first. What does your ear go to first in a song — production, melody, or words?",
+      "approved_instagram": "That extra overtone when Vessel bends the guitar in 'Gods' — something appears just above the note that shouldn't technically be there.\n\nHeadphones on. II treating cymbals as texture, not time. Layers stacked deep in the production that speakers half-bury.\n\nThis one's my favorite Sleep Token song. Took a while to figure out why. Still figuring it out.\n\n#KornDogRecords #VinylTherapy #NowSpinning #ComeDigDeeper #RealMusicForWeirdPeople",
       "approved_graphic_brief": {
         "artist": "Sleep Token",
         "start_with": "Gods",
@@ -49,6 +49,22 @@
       "created_by": "joey",
       "artist": "Sevendust",
       "song": "Animosity"
+    },
+    {
+      "id": "q-2026-08-01-special_announcement-post",
+      "feature_id": "special_announcement",
+      "feature_name": "Special Announcement",
+      "target_day": "saturday",
+      "publish_date": "2026-08-01",
+      "status": "locked_not_yet_published",
+      "created_at": "2026-08-01T12:48:10.743Z",
+      "updated_at": "2026-08-01T12:48:10.743Z",
+      "created_by": "joey",
+      "artist": null,
+      "song": null,
+      "importance": "Hemorrhage (In My Hands)\nFuel",
+      "focus_points": null,
+      "tone": null
     }
   ]
 }
