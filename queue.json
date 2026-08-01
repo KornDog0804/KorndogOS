@@ -81,6 +81,22 @@
       "importance": null,
       "focus_points": null,
       "tone": null
+    },
+    {
+      "id": "q-2026-08-01-vinyl_therapy-zz-top",
+      "feature_id": "vinyl_therapy",
+      "feature_name": "Vinyl Therapy Wednesday",
+      "target_day": "saturday",
+      "publish_date": "2026-08-01",
+      "status": "locked_not_yet_published",
+      "created_at": "2026-08-01T17:28:13.515Z",
+      "updated_at": "2026-08-01T17:28:13.515Z",
+      "created_by": "joey",
+      "artist": "Zz Top",
+      "song": "Fandango",
+      "importance": null,
+      "focus_points": null,
+      "tone": null
     }
   ]
 }
