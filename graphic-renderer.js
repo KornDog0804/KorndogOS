@@ -136,7 +136,7 @@
         const lines = wrapCanvasText(ctx, text, blockWidth);
         const lineHeight = size * (field.lineHeight || 1.4);
 
-        lines.slice(0, 6).forEach((line, index) => {
+        lines.slice(0, 8).forEach((line, index) => {
           ctx.fillText(line, drawX, y + index * lineHeight);
         });
       } else {
