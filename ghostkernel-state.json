@@ -3,12 +3,223 @@
     "name": "GhostKernel Bridge State",
     "schema_version": "1.0",
     "description": "Sanitized listening intelligence exported from GhostKernel for KornOS suggestions. Never auto-publishes.",
-    "last_updated": null
+    "last_updated": "2026-08-01T06:45:15.343Z"
   },
   "source": "ghostkernel",
-  "generated_at": null,
-  "ghost_brain": null,
-  "recently_haunted": [],
-  "top_artists": [],
-  "suggested_topics": []
+  "generated_at": "2026-08-01T06:45:14.182Z",
+  "ghost_brain": {
+    "headline": "This is your late-night sound",
+    "subtext": "You reach for Sleep Token more than anything else after dark.",
+    "action_label": "Play",
+    "seed_songs": [
+      {
+        "artist": "Sleep Token",
+        "title": "Give",
+        "played_at": null,
+        "play_count": 0,
+        "completion_percent": 0
+      },
+      {
+        "artist": "Sleep Token",
+        "title": "Caramel",
+        "played_at": null,
+        "play_count": 0,
+        "completion_percent": 0
+      },
+      {
+        "artist": "Sleep Token",
+        "title": "Emergence",
+        "played_at": null,
+        "play_count": 0,
+        "completion_percent": 0
+      },
+      {
+        "artist": "Sleep Token",
+        "title": "Gods",
+        "played_at": null,
+        "play_count": 0,
+        "completion_percent": 0
+      },
+      {
+        "artist": "Sleep Token",
+        "title": "Dark Signs",
+        "played_at": null,
+        "play_count": 0,
+        "completion_percent": 0
+      }
+    ]
+  },
+  "recently_haunted": [
+    {
+      "artist": "Fuel",
+      "title": "Hemorrhage (In My Hands)",
+      "played_at": null,
+      "play_count": 0,
+      "completion_percent": 0
+    },
+    {
+      "artist": "Live",
+      "title": "Lightning Crashes",
+      "played_at": null,
+      "play_count": 0,
+      "completion_percent": 0
+    },
+    {
+      "artist": "Rob Thomas",
+      "title": "Someday",
+      "played_at": null,
+      "play_count": 0,
+      "completion_percent": 0
+    },
+    {
+      "artist": "Stone Temple Pilots",
+      "title": "Interstate Love Song",
+      "played_at": null,
+      "play_count": 0,
+      "completion_percent": 0
+    },
+    {
+      "artist": "Hootie & The Blowfish",
+      "title": "Hold My Hand",
+      "played_at": null,
+      "play_count": 0,
+      "completion_percent": 0
+    },
+    {
+      "artist": "Tonic",
+      "title": "If You Could Only See",
+      "played_at": null,
+      "play_count": 0,
+      "completion_percent": 0
+    },
+    {
+      "artist": "Santana",
+      "title": "Smooth (feat. Rob Thomas)",
+      "played_at": null,
+      "play_count": 0,
+      "completion_percent": 0
+    },
+    {
+      "artist": "Train",
+      "title": "Drops of Jupiter (Tell Me)",
+      "played_at": null,
+      "play_count": 0,
+      "completion_percent": 0
+    },
+    {
+      "artist": "Collective Soul",
+      "title": "Shine",
+      "played_at": null,
+      "play_count": 0,
+      "completion_percent": 0
+    },
+    {
+      "artist": "Counting Crows",
+      "title": "Mr. Jones",
+      "played_at": null,
+      "play_count": 0,
+      "completion_percent": 0
+    },
+    {
+      "artist": "Oasis",
+      "title": "Wonderwall",
+      "played_at": null,
+      "play_count": 0,
+      "completion_percent": 0
+    }
+  ],
+  "top_artists": [
+    {
+      "name": "Sleep Token",
+      "play_count": 105
+    },
+    {
+      "name": "Killswitch Engage",
+      "play_count": 61
+    },
+    {
+      "name": "Bobby \"Blue\" Bland",
+      "play_count": 56
+    },
+    {
+      "name": "Chevelle",
+      "play_count": 38
+    },
+    {
+      "name": "SCATTERBRAIN",
+      "play_count": 37
+    },
+    {
+      "name": "Linkin Park",
+      "play_count": 28
+    },
+    {
+      "name": "Bad Omens",
+      "play_count": 22
+    },
+    {
+      "name": "Taproot",
+      "play_count": 21
+    },
+    {
+      "name": "Light The Torch",
+      "play_count": 21
+    },
+    {
+      "name": "Sevendust",
+      "play_count": 18
+    }
+  ],
+  "suggested_topics": [
+    {
+      "artist": "Sleep Token",
+      "title": "Give",
+      "reason": "You reach for Sleep Token more than anything else after dark.",
+      "best_for": [
+        "whats_spinning_today",
+        "joeys_ear",
+        "crate_digs"
+      ]
+    },
+    {
+      "artist": "Sleep Token",
+      "title": "Caramel",
+      "reason": "You reach for Sleep Token more than anything else after dark.",
+      "best_for": [
+        "whats_spinning_today",
+        "joeys_ear",
+        "crate_digs"
+      ]
+    },
+    {
+      "artist": "Sleep Token",
+      "title": "Emergence",
+      "reason": "You reach for Sleep Token more than anything else after dark.",
+      "best_for": [
+        "whats_spinning_today",
+        "joeys_ear",
+        "crate_digs"
+      ]
+    },
+    {
+      "artist": "Sleep Token",
+      "title": "Gods",
+      "reason": "You reach for Sleep Token more than anything else after dark.",
+      "best_for": [
+        "whats_spinning_today",
+        "joeys_ear",
+        "crate_digs"
+      ]
+    },
+    {
+      "artist": "Sleep Token",
+      "title": "Dark Signs",
+      "reason": "You reach for Sleep Token more than anything else after dark.",
+      "best_for": [
+        "whats_spinning_today",
+        "joeys_ear",
+        "crate_digs"
+      ]
+    }
+  ]
 }
