@@ -65,6 +65,22 @@
       "importance": "Hemorrhage (In My Hands)\nFuel",
       "focus_points": null,
       "tone": null
+    },
+    {
+      "id": "q-2026-08-01-joeys_ear-fuel",
+      "feature_id": "joeys_ear",
+      "feature_name": "Joey's Ear",
+      "target_day": "saturday",
+      "publish_date": "2026-08-01",
+      "status": "locked_not_yet_published",
+      "created_at": "2026-08-01T17:26:57.238Z",
+      "updated_at": "2026-08-01T17:26:57.238Z",
+      "created_by": "joey",
+      "artist": "Fuel",
+      "song": "Hemorrhage (In My Hands)",
+      "importance": null,
+      "focus_points": null,
+      "tone": null
     }
   ]
 }
