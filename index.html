@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KornDog Broadcast Booth</title>
+<title>KornDog Media Assistant</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -116,31 +116,100 @@
   .revise-box { margin-top: 12px; }
   .revise-input { width: 100%; background: var(--purple-2); border: 1px solid var(--border); border-radius: 6px; color: var(--white); padding: 8px 10px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; resize: vertical; min-height: 60px; }
   .approved-banner { background: rgba(127,212,26,0.12); border: 1px solid var(--lime-dim); border-radius: 8px; padding: 12px 14px; font-size: 13.5px; color: var(--lime); margin-top: 10px; }
+
+  /* KornDog Media Assistant v2 shell */
+  body { padding-bottom: 96px; }
+  .app-header { padding: 18px 18px 14px; position: sticky; top: 0; z-index: 50; backdrop-filter: blur(16px); background: rgba(9,9,11,.92); border-bottom:1px solid var(--border); }
+  .app-brand { max-width: 860px; margin:auto; display:flex; align-items:center; gap:12px; }
+  .brand-mark { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-weight:900; color:var(--black); background:var(--lime); box-shadow:0 0 28px rgba(127,212,26,.25); }
+  .app-brand h1 { margin:0; font-size:21px; }
+  .app-brand p { margin:2px 0 0; color:var(--gray); font-size:12px; }
+  .assistant-shell { max-width:860px; margin:0 auto; padding:16px; }
+  .assistant-bubble { display:grid; grid-template-columns:42px 1fr; gap:12px; align-items:start; background:linear-gradient(145deg,rgba(46,22,84,.8),rgba(13,6,20,.96)); border:1px solid var(--border); border-radius:16px; padding:15px; margin-bottom:14px; }
+  .assistant-avatar { width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(127,212,26,.14);border:1px solid var(--lime-dim);font-size:21px; }
+  .assistant-name { color:var(--lime); font-weight:700; font-size:13px; }
+  .assistant-message { margin-top:3px; line-height:1.45; font-size:14px; }
+  .main-nav { position:fixed; left:0;right:0;bottom:0;z-index:80;display:grid;grid-template-columns:repeat(4,1fr); background:rgba(9,9,11,.97);border-top:1px solid var(--border);padding:7px 8px calc(7px + env(safe-area-inset-bottom)); }
+  .nav-btn { border:0;background:transparent;color:var(--gray);font-family:inherit;font-size:10px;font-weight:700;padding:7px 2px;border-radius:9px;cursor:pointer; }
+  .nav-btn span { display:block;font-size:20px;margin-bottom:2px; }
+  .nav-btn.active { color:var(--lime);background:rgba(127,212,26,.09); }
+  .view { display:none; }.view.active{display:block;}
+  .mission-card { background:linear-gradient(160deg,#150a23,#0d0614);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 18px 60px rgba(0,0,0,.25); }
+  .mission-kicker { color:var(--lime);font-family:'Caveat',cursive;font-size:21px;font-weight:700; }
+  .mission-date { color:var(--gray);font-size:12px;text-transform:uppercase;letter-spacing:.08em; }
+  .mission-title { font-size:clamp(24px,7vw,38px);line-height:1.05;margin:8px 0 12px; }
+  .topic-box { background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:13px;margin:12px 0; }
+  .topic-label { color:var(--gray);font-size:10px;text-transform:uppercase;letter-spacing:.12em; }
+  .topic-main { font-size:18px;font-weight:700;margin-top:3px; }
+  .topic-sub { color:var(--gray);font-size:13px;margin-top:2px; }
+  .next-action { width:100%;padding:14px 16px;border-radius:12px;font-size:15px; }
+  .secondary-actions { display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px; }
+  .details-drawer { margin-top:12px; }
+  .details-drawer summary { color:var(--gray);font-size:12px;cursor:pointer; }
+  .details-grid { margin-top:10px;padding:10px;background:var(--purple-2);border-radius:9px;font-size:12px;color:var(--gray); }
+  .week-grid { display:grid;gap:9px; }
+  .week-day { display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;background:#0D0614;border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer; }
+  .week-day.today { border-color:var(--lime-dim);box-shadow:0 0 0 1px rgba(127,212,26,.15); }
+  .week-day-name {font-size:11px;color:var(--gray);text-transform:uppercase}.week-date{font-size:18px;font-weight:700}.week-feature{font-weight:700;font-size:13px}.week-topic{color:var(--gray);font-size:12px;margin-top:2px}
+  .template-grid,.tool-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+  .template-card,.tool-card { background:#0D0614;border:1px solid var(--border);border-radius:13px;padding:10px;text-decoration:none;color:var(--white);cursor:pointer; }
+  .template-card img { width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;background:#050008; }
+  .template-name,.tool-name { font-size:13px;font-weight:700;margin-top:8px; }
+  .template-use,.tool-note { color:var(--gray);font-size:11px;margin-top:3px;line-height:1.35; }
+  .tool-icon { font-size:28px; }
+  .hub-title { margin:4px 0 12px;font-size:25px; }.hub-sub {color:var(--gray);font-size:13px;margin:-5px 0 16px;}
+  .quick-input {width:100%;background:var(--purple-2);border:1px solid var(--border);color:var(--white);padding:11px;border-radius:9px;font-family:inherit;margin-top:8px;}
+  @media(min-width:700px){.main-nav{position:sticky;top:75px;max-width:860px;margin:0 auto;border:1px solid var(--border);border-radius:12px;padding:5px;grid-template-columns:repeat(4,1fr)}.nav-btn{font-size:12px}.nav-btn span{display:inline;font-size:16px;margin-right:5px}.assistant-shell{padding-top:14px}.template-grid,.tool-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+
 </style>
 </head>
 <body>
-
-<header>
-  <span class="eyebrow">generate, preview, approve</span>
-  <h1>KornDog Broadcast <span>Booth</span></h1>
-  <p class="subtitle">Runs against your live repo and the real content pipeline — not embedded sample data.</p>
+<header class="app-header">
+  <div class="app-brand">
+    <div class="brand-mark">KD</div>
+    <div><h1>KornDog <span style="color:var(--lime)">Media Assistant</span></h1><p>Today’s post, templates, and tools in one spot.</p></div>
+  </div>
 </header>
 
-<div class="container">
-  <div class="booth-controls">
-    <input type="date" class="date-input" id="dateInput">
-    <button class="today-btn" id="todayBtn">Jump to today</button>
-    <div class="mode-toggle" id="modeToggle">
-      <button class="mode-btn active" data-mode="preview" id="modePreviewBtn">🟢 Preview Mode</button>
-      <button class="mode-btn" data-mode="live" id="modeLiveBtn">🔴 Live Mode</button>
+<nav class="main-nav" aria-label="Main navigation">
+  <button class="nav-btn active" data-view="today"><span>🎙️</span>Today</button>
+  <button class="nav-btn" data-view="week"><span>📅</span>Week</button>
+  <button class="nav-btn" data-view="templates"><span>🖼️</span>Templates</button>
+  <button class="nav-btn" data-view="tools"><span>🧠</span>Tools</button>
+</nav>
+
+<main class="assistant-shell">
+  <section class="view active" id="view-today">
+    <div class="assistant-bubble"><div class="assistant-avatar">🐶</div><div><div class="assistant-name">KornDog Assistant</div><div class="assistant-message" id="assistantMessage">I’m checking today’s mission and lining up the next step.</div></div></div>
+    <div class="booth-controls" style="margin-bottom:12px;">
+      <input type="date" class="date-input" id="dateInput">
+      <button class="today-btn" id="todayBtn">Today</button>
+      <div class="mode-toggle" id="modeToggle"><button class="mode-btn active" data-mode="preview" id="modePreviewBtn">Preview</button><button class="mode-btn" data-mode="live" id="modeLiveBtn">Live</button></div>
+    </div>
+    <div class="mode-note" id="modeNote">Preview Mode keeps your repo untouched.</div>
+    <div id="boothContent"><div class="loading"><div class="spinner"></div>Loading today’s mission...</div></div>
+  </section>
+  <section class="view" id="view-week"><h2 class="hub-title">This Week</h2><p class="hub-sub">Tap a day to open it in Today’s Mission.</p><div id="weekContent" class="week-grid"></div></section>
+  <section class="view" id="view-templates"><h2 class="hub-title">Template Vault</h2><p class="hub-sub">All approved KornDog artwork from the Brand Brain.</p><div id="templateContent" class="template-grid"></div></section>
+  <section class="view" id="view-tools">
+  <h2 class="hub-title">Media Tools</h2>
+  <p class="hub-sub">Your posting world without hunting through bookmarks.</p>
+  <div id="toolContent" class="tool-grid"></div>
+
+  <div class="card" style="margin-top:12px">
+    <p class="card-title">GhostKernel</p>
+    <p class="asset-picker-note">
+      GhostKernel is installed as an Android app, so KornOS cannot open it as a website.
+      Build or copy your prompt here, then open GhostKernel from your phone.
+    </p>
+    <textarea id="ghostPrompt" class="quick-input" rows="5"
+      placeholder="Your GhostKernel prompt will appear here..."></textarea>
+    <div class="action-row">
+      <button class="action-btn" id="copyGhostPromptBtn">Copy Prompt</button>
     </div>
   </div>
-  <div class="mode-note" id="modeNote">Preview Mode: Approve shows exactly what would change, writes nothing to your repo.</div>
-  <div id="boothContent">
-    <div class="loading"><div class="spinner"></div>Loading today's post from your live repo...</div>
-  </div>
-</div>
-
+</section>
+</main>
 <script>
 const FUNCTIONS_BASE = '/.netlify/functions';
 
@@ -167,8 +236,8 @@ function setMode(mode) {
   document.getElementById('modePreviewBtn').classList.toggle('active', mode === 'preview');
   document.getElementById('modeLiveBtn').classList.toggle('active', mode === 'live');
   document.getElementById('modeNote').textContent = mode === 'preview'
-    ? 'Preview Mode: Approve shows exactly what would change, writes nothing to your repo.'
-    : '⚠️ Live Mode: Approve WILL commit to queue.json and content-memory.json in your real repo.';
+    ? 'Preview Mode keeps your repo untouched.'
+    : 'Live Mode writes approved changes to your real repo.';
   // Full re-render, not just drafts — keeps BOTH the Approve button AND the
   // Create Post panel's Lock button label in sync with the mode. Missing
   // the panel here was the exact bug that let Preview Lock stay on screen
@@ -249,114 +318,78 @@ function renderCreatePostPanel(r) {
     </div>`;
 }
 
+function assistantCopy(r, hasTopic, canGenerate) {
+  if (r.status === 'no_post_scheduled') return `Saturday is quiet by design. Rest the feed, or create a special post only if something truly matters.`;
+  if (!hasTopic) return `Today is ${r.feature_name}. Pick a suggestion or enter your own topic, and I’ll take it from there.`;
+  if (!canGenerate) return `${r.feature_name} has a topic, but it still needs to be locked before generation.`;
+  if (!generatedDrafts) return `${r.feature_name} is locked and ready. Generate the caption first, then choose artwork when you need a graphic.`;
+  if (!(generatedDrafts.facebook || generatedDrafts.instagram)) return `The topic is ready. The next move is generating the caption.`;
+  if (!generatedDrafts.graphic) return `Caption ready. Generate the graphic if this post needs one, or review what you have.`;
+  return `Everything is generated. Review it, revise anything that feels off, then approve when it sounds like you.`;
+}
+
 function renderBooth() {
   const r = state.brief;
   const suggestion = state.suggestion;
   const statusInfo = STATUS_LABELS[r.status] || { text: r.status, cls: 'needs' };
-  const prettyDate = new Date(r.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  const hasTopic = !!(r.queued_post && (r.queued_post.artist || r.queued_post.song));
+  const prettyDate = new Date(r.date + 'T12:00:00').toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+  const post = r.queued_post || {};
+  const hasTopic = !!(post.artist || post.song || post.importance);
   const canGenerate = r.status === 'ready_from_queue' && hasTopic;
+  document.getElementById('assistantMessage').textContent = assistantCopy(r, hasTopic, canGenerate);
 
-  let html = `
-    <div class="card">
-      <p class="card-title">Today's Post</p>
-      <div class="field-row"><div class="field-label">Date</div><div class="field-value">${prettyDate}</div></div>
-      <div class="field-row"><div class="field-label">Feature</div><div class="field-value">${r.feature_name}</div></div>`;
+  const topicTitle = post.artist && post.song ? `${post.artist} — ${post.song}` : (post.artist || post.song || post.importance || 'Not selected yet');
+  const topicSub = post.importance && topicTitle !== post.importance ? post.importance : '';
+  let primary = '';
+  if (r.status === 'no_post_scheduled') primary = `<button class="action-btn next-action secondary" id="openCreatePrimary">Create a Special Post</button>`;
+  else if (!hasTopic) primary = `<button class="action-btn next-action" id="openCreatePrimary">Enter My Topic</button>`;
+  else if (canGenerate && !generatedDrafts) primary = `<button class="action-btn next-action" id="genCaptionBtn">Generate Today’s Caption</button>`;
+  else if (canGenerate && generatedDrafts && !generatedDrafts.graphic) primary = `<button class="action-btn next-action secondary" id="genGraphicBtn">Generate Graphic</button>`;
+  else if (generatedDrafts) primary = `<button class="action-btn next-action" id="jumpReviewBtn">Review & Approve</button>`;
 
-  if (r.queued_post && r.queued_post.artist) html += `<div class="field-row"><div class="field-label">Artist</div><div class="field-value">${r.queued_post.artist}</div></div>`;
-  if (r.queued_post && r.queued_post.song) html += `<div class="field-row"><div class="field-label">Song</div><div class="field-value">${r.queued_post.song}</div></div>`;
+  let html = `<div class="mission-card">
+    <div class="mission-date">${prettyDate}</div>
+    <div class="mission-kicker">Today’s Mission</div>
+    <h2 class="mission-title">${r.feature_name}</h2>
+    <div class="topic-box"><div class="topic-label">Topic</div><div class="topic-main">${topicTitle}</div>${topicSub ? `<div class="topic-sub">${topicSub}</div>` : ''}</div>
+    <div style="margin-bottom:12px"><span class="status-chip ${statusInfo.cls}">${statusInfo.text}</span></div>
+    ${primary}
+    <div class="secondary-actions">
+      ${!hasTopic && suggestion && suggestion.status === 'recommendations_ready' ? `<button class="action-btn secondary" id="showSuggestionsBtn">See Suggestions</button>` : `<button class="action-btn secondary" id="openCreateSecondary">Change Topic</button>`}
+      <button class="action-btn secondary" id="openTemplatesBtn">Templates</button>
+    </div>
+    <details class="details-drawer"><summary>Technical details</summary><div class="details-grid">Voice: ${r.voice_profile || '—'}<br>Source: ${r.queued_post ? 'Live queue' : 'Schedule default'}<br>Pipeline: ${r.status}</div></details>
+  </div>`;
 
-  html += `
-      <div class="field-row"><div class="field-label">Status</div><div class="field-value"><span class="status-chip ${statusInfo.cls}">${statusInfo.text}</span></div></div>
-      <div class="field-row"><div class="field-label">Voice</div><div class="field-value mono">${r.voice_profile || '—'}</div></div>
-      <div class="field-row"><div class="field-label">Source</div><div class="field-value mono">${r.queued_post ? 'queue.json (live)' : 'posting_schedule default'}</div></div>
-    </div>`;
-
-  if (r.status === 'no_post_scheduled') {
-    html += `<div class="disclosure">${r.note}</div>`;
-  } else if (suggestion && suggestion.status === 'recommendations_ready') {
-    html += `<div class="card"><p class="card-title">Suggested topics (from suggest-topic.js, live)</p>`;
-    suggestion.recommendations.forEach((rec, i) => {
-      html += `<div class="field-row"><div class="field-label">#${rec.rank} ${rec.source === 'discogs_recent_activity' ? '(Discogs)' : '(fallback)'}</div><div class="field-value">${rec.artist} — ${rec.song_or_album}<br><span style="color:var(--gray);font-size:12px;">${rec.reason}</span><br><button class="action-btn secondary" style="margin-top:6px;padding:6px 12px;font-size:12px;" data-use-suggestion="${i}">Use this</button></div></div>`;
-    });
+  if (suggestion && suggestion.status === 'recommendations_ready') {
+    html += `<div class="card" id="suggestionCard" style="display:${!hasTopic ? 'block':'none'}"><p class="card-title">Suggested Topics</p>`;
+    suggestion.recommendations.forEach((rec,i)=>{ html += `<div class="field-row"><div class="field-label">#${rec.rank}</div><div class="field-value"><b>${rec.artist} — ${rec.song_or_album}</b><br><span style="color:var(--gray);font-size:12px">${rec.reason}</span><br><button class="action-btn secondary" style="margin-top:7px;padding:7px 11px" data-use-suggestion="${i}">Use This</button></div></div>`; });
     html += `</div>`;
-  } else if (suggestion && suggestion.status === 'needs_input') {
-    html += `<div class="disclosure"><b>No topic available.</b> ${suggestion.reason}</div>`;
-  } else if (!hasTopic && r.status !== 'no_post_scheduled') {
-    html += `<div class="disclosure">No locked topic for this slot yet.</div>`;
   }
 
-  html += renderCreatePostPanel(r);
+  html += `<div id="createPanelWrap" style="display:${createPostOpen ? 'block':'none'}">${renderCreatePostPanel(r)}</div>`;
 
   if (canGenerate) {
     const options = r.asset_options || [];
-    html += `
-      <div class="card">
-        <p class="card-title">Pick your artwork</p>
-        <div class="asset-grid">`;
-    for (const asset of options) {
-      const isSelected = selectedAssetId === asset.id;
-      html += `
-          <button class="asset-tile ${isSelected ? 'selected' : ''}" data-asset-id="${asset.id}">
-            <img src="${asset.url}" alt="${asset.name}" loading="lazy">
-            <span class="asset-tile-label">${asset.name}</span>
-          </button>`;
-    }
-    html += `
-        </div>
-        <p class="asset-picker-note">${selectedAssetId ? `Selected: ${(options.find(a => a.id === selectedAssetId) || {}).name || selectedAssetId}` : 'Tap one to use it for this post. Optional — you can generate without picking one.'}</p>
-      </div>
-      <div class="action-row">
-        <button class="action-btn" id="genCaptionBtn">Generate Caption</button>
-        <button class="action-btn secondary" id="genGraphicBtn">Generate Graphic</button>
-      </div>
-      <div id="genStatus"></div>
-      <div id="draftsArea"></div>`;
+    html += `<div class="card" id="artworkSection"><p class="card-title">Artwork for This Post</p><div class="asset-grid">`;
+    for (const asset of options) html += `<button class="asset-tile ${selectedAssetId===asset.id?'selected':''}" data-asset-id="${asset.id}"><img src="${asset.url}" alt="${asset.name}" loading="lazy"><span class="asset-tile-label">${asset.name}</span></button>`;
+    html += `</div><p class="asset-picker-note">${selectedAssetId ? `Selected: ${(options.find(a=>a.id===selectedAssetId)||{}).name||selectedAssetId}` : 'Optional. Pick the approved template that fits this post.'}</p><div class="action-row"><button class="action-btn" id="genCaptionSecondary">Generate Caption</button><button class="action-btn secondary" id="genGraphicSecondary">Generate Graphic</button></div><div id="genStatus"></div><div id="draftsArea"></div></div>`;
   }
-
-  html += `
-    <div class="reasoning">
-      <button class="reasoning-toggle" id="reasonToggle"><span>Why did it choose this?</span><span class="chev">▸</span></button>
-      <div class="reasoning-body" id="reasonBody"><ul>${r.reasoning.map(item => `<li>${item}</li>`).join('')}</ul></div>
-    </div>
-    <div class="disclosure"><b>Live:</b> this data and the reasoning above came from get-broadcast-state.js reading your actual repo, running the real weekly-theme.js / suggest-topic.js logic just now — not embedded sample data.</div>`;
-
+  html += `<details class="details-drawer"><summary>Why the assistant chose this</summary><div class="details-grid"><ul>${(r.reasoning||[]).map(x=>`<li>${x}</li>`).join('')}</ul></div></details>`;
   document.getElementById('boothContent').innerHTML = html;
-  document.getElementById('reasonToggle').addEventListener('click', (e) => {
-    e.currentTarget.classList.toggle('open');
-    document.getElementById('reasonBody').classList.toggle('open');
-  });
-  document.querySelectorAll('.asset-tile').forEach(tile => {
-    tile.addEventListener('click', () => {
-      const id = tile.dataset.assetId;
-      selectedAssetId = (selectedAssetId === id) ? null : id; // tap again to deselect
-      renderBooth();
-    });
-  });
-  if (canGenerate) {
-    document.getElementById('genCaptionBtn').addEventListener('click', generateCaption);
-    document.getElementById('genGraphicBtn').addEventListener('click', generateGraphic);
-  }
 
-  const createPostToggle = document.getElementById('createPostToggle');
-  if (createPostToggle) {
-    createPostToggle.addEventListener('click', () => {
-      createPostOpen = !createPostOpen;
-      renderBooth();
-    });
-  }
-  document.querySelectorAll('[data-use-suggestion]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const i = parseInt(btn.dataset.useSuggestion, 10);
-      const rec = state.suggestion.recommendations[i];
-      createPostPrefill = { artist: rec.artist, song: rec.song_or_album, importance: rec.reason };
-      createPostOpen = true;
-      renderBooth();
-    });
-  });
-  const cpLockBtn = document.getElementById('cpLockBtn');
-  if (cpLockBtn) cpLockBtn.addEventListener('click', submitLockTopic);
+  const openCreate=()=>{createPostOpen=true;renderBooth();};
+  ['openCreatePrimary','openCreateSecondary'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',openCreate)});
+  const st=document.getElementById('showSuggestionsBtn'); if(st) st.addEventListener('click',()=>document.getElementById('suggestionCard').scrollIntoView({behavior:'smooth'}));
+  const ot=document.getElementById('openTemplatesBtn'); if(ot) ot.addEventListener('click',()=>switchView('templates'));
+  const jr=document.getElementById('jumpReviewBtn'); if(jr) jr.addEventListener('click',()=>document.getElementById('draftsArea')?.scrollIntoView({behavior:'smooth'}));
+  document.querySelectorAll('.asset-tile').forEach(tile=>tile.addEventListener('click',()=>{selectedAssetId=selectedAssetId===tile.dataset.assetId?null:tile.dataset.assetId;renderBooth();if(generatedDrafts)renderDrafts();}));
+  document.querySelectorAll('[data-use-suggestion]').forEach(btn=>btn.addEventListener('click',()=>{const rec=state.suggestion.recommendations[parseInt(btn.dataset.useSuggestion,10)];createPostPrefill={artist:rec.artist,song:rec.song_or_album,importance:rec.reason};createPostOpen=true;renderBooth();}));
+  const toggle=document.getElementById('createPostToggle'); if(toggle)toggle.addEventListener('click',()=>{createPostOpen=!createPostOpen;renderBooth();});
+  const lock=document.getElementById('cpLockBtn');if(lock)lock.addEventListener('click',submitLockTopic);
+  ['genCaptionBtn','genCaptionSecondary'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',generateCaption)});
+  ['genGraphicBtn','genGraphicSecondary'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',generateGraphic)});
+  if(generatedDrafts) renderDrafts();
 }
 
 async function submitLockTopic() {
@@ -617,6 +650,84 @@ async function approveDraft() {
 function rejectDraft() {
   generatedDrafts = null;
   document.getElementById('draftsArea').innerHTML = '<div class="disclosure">Draft rejected. Hit Generate again whenever.</div>';
+}
+
+
+// ---------- Media Assistant navigation + hub ----------
+let activeView = 'today';
+function switchView(view) {
+  activeView=view;
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${view}`));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  if(view==='week') renderWeek();
+  if(view==='templates') renderTemplates();
+  if(view==='tools') renderTools();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+
+async function renderWeek() {
+  const root=document.getElementById('weekContent');
+  root.innerHTML='<div class="loading"><div class="spinner"></div>Building your week...</div>';
+  const base=new Date(dateInput.value+'T12:00:00');
+  const sunday=new Date(base); sunday.setDate(base.getDate()-base.getDay());
+  try {
+    const rows=[];
+    for(let i=0;i<7;i++){const d=new Date(sunday);d.setDate(sunday.getDate()+i);const ds=isoDate(d);const data=await fetchState(ds);rows.push(data.brief);}
+    root.innerHTML=rows.map(r=>{const d=new Date(r.date+'T12:00:00');const p=r.queued_post||{};const topic=p.artist&&p.song?`${p.artist} — ${p.song}`:(p.artist||p.song||p.importance||'No topic yet');return `<button class="week-day ${r.date===dateInput.value?'today':''}" data-week-date="${r.date}"><div><div class="week-day-name">${d.toLocaleDateString('en-US',{weekday:'short'})}</div><div class="week-date">${d.getDate()}</div></div><div><div class="week-feature">${r.feature_name}</div><div class="week-topic">${topic}</div></div><span class="status-chip ${(STATUS_LABELS[r.status]||{cls:'needs'}).cls}">${(STATUS_LABELS[r.status]||{text:r.status}).text}</span></button>`}).join('');
+    root.querySelectorAll('[data-week-date]').forEach(el=>el.addEventListener('click',()=>{dateInput.value=el.dataset.weekDate;loadForDate(el.dataset.weekDate);switchView('today');}));
+  } catch(err){root.innerHTML=`<div class="error-box">Could not build the week: ${err.message}</div>`;}
+}
+
+function getAssets(){return (state&&state.brief&&state.brief.asset_options)||[];}
+function renderTemplates(){
+  const root=document.getElementById('templateContent');const assets=getAssets();
+  root.innerHTML=assets.length?assets.map(a=>`<button class="template-card" data-template-id="${a.id}"><img src="${a.url}" alt="${a.name}" loading="lazy"><div class="template-name">${a.name}</div><div class="template-use">Tap to choose it for the current post.</div></button>`).join(''):'<div class="disclosure">No template library was returned from the Brand Brain.</div>';
+  root.querySelectorAll('[data-template-id]').forEach(el=>el.addEventListener('click',()=>{selectedAssetId=el.dataset.templateId;switchView('today');renderBooth();document.getElementById('artworkSection')?.scrollIntoView({behavior:'smooth'});}));
+}
+function renderTools(){
+  const ghost=localStorage.getItem('korndogGhostKernelUrl')||'';
+  const tools=[
+    ['🌐','KornDog Website','https://korndogrecords.com','Store, radio, and discovery'],
+    ['💿','Discogs','https://www.discogs.com/user/korndog0804','Inventory and orders'],
+    ['🎥','Whatnot','https://www.whatnot.com/user/korndog0804','Shows and live selling'],
+    ['👕','Fourthwall','https://korndog-shop.fourthwall.com/','Merch shop'],
+    ['📸','Instagram','https://www.instagram.com/korndogrecords','Brand social'],
+    ['🧠','GhostKernel',ghost,'AI workspace and creative tools']
+  ];
+  document.getElementById('toolContent').innerHTML=tools.map(([icon,name,url,note])=>url?`<a class="tool-card" href="${url}" target="_blank" rel="noopener"><div class="tool-icon">${icon}</div><div class="tool-name">${name}</div><div class="tool-note">${note}</div></a>`:`<div class="tool-card"><div class="tool-icon">${icon}</div><div class="tool-name">${name}</div><div class="tool-note">Save its URL below to activate this shortcut.</div></div>`).join('');
+  const promptBox = document.getElementById('ghostPrompt');
+  const copyBtn = document.getElementById('copyGhostPromptBtn');
+
+  if (promptBox && !promptBox.value) {
+    promptBox.value = `Help me create today's KornDog Records social post using the approved topic, Joey's established voice, and the correct feature rules from KornOS. Keep it personal, accurate, and ready for Joey to review.`;
+  }
+
+  if (copyBtn && promptBox) {
+    copyBtn.onclick = async () => {
+      const value = promptBox.value.trim();
+
+      if (!value) {
+        alert('Add a prompt first.');
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(value);
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy Prompt';
+        }, 1600);
+      } catch {
+        promptBox.select();
+        document.execCommand('copy');
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy Prompt';
+        }, 1600);
+      }
+    };
+  }
 }
 
 // ---------- Date controls ----------
