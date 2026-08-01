@@ -256,8 +256,8 @@ async function testGenerateGraphicBrief() {
 
   await test('violatesLimits correctly flags text over the char/word limits', async () => {
     assert.strictEqual(violatesLimits('Short and fine.'), false);
-    assert.strictEqual(violatesLimits('a'.repeat(200)), true, 'should flag by char count');
-    assert.strictEqual(violatesLimits(Array(30).fill('word').join(' ')), true, 'should flag by word count');
+    assert.strictEqual(violatesLimits('a'.repeat(WHY_WE_DIG_IT_MAX_CHARS + 1)), true, 'should flag by char count');
+    assert.strictEqual(violatesLimits(Array(WHY_WE_DIG_IT_MAX_WORDS + 1).fill('word').join(' ')), true, 'should flag by word count');
     assert.strictEqual(violatesLimits(''), false, 'empty is not a violation');
   });
 
@@ -270,7 +270,16 @@ async function testGenerateGraphicBrief() {
   });
 
   await test('a too-long first response triggers exactly one retry, and a good retry is used as-is', async () => {
-    const tooLong = { artist: 'Sevendust', song: 'Animosity', genre: 'Alt Metal', sounds_like: 'Deftones', kitty_rating: '8', why_we_dig_it: 'Thick, churning riffs wrapped around Lajon Witherspoon\'s soulful howl — this track bites hard and doesn\'t let go, and Zombie Kitty respects a groove that hits like a fist but still bleeds melody.' };
+    const tooLong = {
+      artist: 'Sevendust',
+      song: 'Animosity',
+      genre: 'Alt Metal',
+      sounds_like: 'Deftones',
+      kitty_rating: '8',
+      why_we_dig_it: Array(WHY_WE_DIG_IT_MAX_WORDS + 8)
+        .fill('heavy')
+        .join(' ')
+    };
     const justRight = { artist: 'Sevendust', song: 'Animosity', genre: 'Alt Metal', sounds_like: 'Deftones', kitty_rating: '8', why_we_dig_it: 'Thick riffs, soulful vocals, and a groove that hits hard without losing the melody.' };
     const fetchImpl = mockAnthropicFetchSequence([tooLong, justRight]);
     const result = await generateGraphicBrief(env, { artist: 'Sevendust', song: 'Animosity' }, fetchImpl);
@@ -279,8 +288,8 @@ async function testGenerateGraphicBrief() {
   });
 
   await test('two consecutive too-long responses fall back to a clean word-boundary trim, not an error', async () => {
-    const tooLong1 = { artist: 'X', song: 'Y', genre: 'Metal', sounds_like: 'Z', kitty_rating: '7', why_we_dig_it: 'a'.repeat(50) + ' ' + 'word '.repeat(20) };
-    const tooLong2 = { artist: 'X', song: 'Y', genre: 'Metal', sounds_like: 'Z', kitty_rating: '7', why_we_dig_it: 'b'.repeat(50) + ' ' + 'word '.repeat(20) };
+    const tooLong1 = { artist: 'X', song: 'Y', genre: 'Metal', sounds_like: 'Z', kitty_rating: '7', why_we_dig_it: 'a'.repeat(WHY_WE_DIG_IT_MAX_CHARS + 20) + ' ' + 'word '.repeat(WHY_WE_DIG_IT_MAX_WORDS + 10) };
+    const tooLong2 = { artist: 'X', song: 'Y', genre: 'Metal', sounds_like: 'Z', kitty_rating: '7', why_we_dig_it: 'b'.repeat(WHY_WE_DIG_IT_MAX_CHARS + 20) + ' ' + 'word '.repeat(WHY_WE_DIG_IT_MAX_WORDS + 10) };
     const fetchImpl = mockAnthropicFetchSequence([tooLong1, tooLong2]);
     const result = await generateGraphicBrief(env, { artist: 'X', song: 'Y' }, fetchImpl);
     assert.ok(result.why_we_dig_it.length <= WHY_WE_DIG_IT_MAX_CHARS, 'final result must fit the limit even after two bad attempts');

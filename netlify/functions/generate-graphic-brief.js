@@ -19,8 +19,8 @@
  * POST body: { artist, song, importance }
  */
 
-const WHY_WE_DIG_IT_MAX_CHARS = 125;
-const WHY_WE_DIG_IT_MAX_WORDS = 22;
+const WHY_WE_DIG_IT_MAX_CHARS = 220;
+const WHY_WE_DIG_IT_MAX_WORDS = 36;
 
 async function callClaude(apiKey, systemPrompt, userPrompt, fetchImpl) {
   const res = await fetchImpl('https://api.anthropic.com/v1/messages', {
@@ -53,8 +53,8 @@ function buildSystemPrompt() {
 
 HARD RULES for why_we_dig_it — this renders into a small fixed-size box on the actual graphic, overflow breaks the layout:
 - Exactly 1 sentence.
-- Maximum 22 words.
-- Maximum 125 characters, counting spaces.
+- Maximum 36 words.
+- Maximum 220 characters, counting spaces.
 - No artist bio, no life story, no discography facts.
 - Do not repeat the artist name or song title — they're already shown elsewhere on the graphic.
 - Focus on ONE musical detail: a sound, a feeling, a specific sonic element. Not a summary of the whole song.
@@ -63,7 +63,7 @@ Never invent facts not implied by what's given — if genre isn't given, infer c
 }
 
 function buildStricterRetryPrompt(previousAttempt) {
-  return buildSystemPrompt() + `\n\nYour previous why_we_dig_it was too long: "${previousAttempt}" (${previousAttempt.length} characters). This is a HARD FAILURE. Try again — count your words before responding. 22 words maximum. 125 characters maximum. Cut ruthlessly; a short punchy line beats a complete thought that runs long.`;
+  return buildSystemPrompt() + `\n\nYour previous why_we_dig_it was too long: "${previousAttempt}" (${previousAttempt.length} characters). This is a HARD FAILURE. Try again — count your words before responding. 36 words maximum. 220 characters maximum. Cut ruthlessly; a short punchy line beats a complete thought that runs long.`;
 }
 
 function violatesLimits(text) {
