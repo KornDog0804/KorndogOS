@@ -223,6 +223,8 @@
   <div id="toolContent" class="tool-grid"></div>
 </section>
 </main>
+<script src="/template-layouts.js"></script>
+<script src="/graphic-renderer.js"></script>
 <script>
 const FUNCTIONS_BASE = '/.netlify/functions';
 
@@ -888,6 +890,225 @@ async function generateGraphic() {
   }
 }
 
+function resolveGraphicTemplateId() {
+  const featureId = state?.brief?.feature_id || '';
+  const selected =
+    selectedAssetId ||
+    generatedDrafts?.graphic?.selected_asset_id ||
+    '';
+
+  const savedTemplate = (() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem('korndogSelectedTemplate') || 'null'
+      );
+    } catch {
+      return null;
+    }
+  })();
+
+  const combined = [
+    featureId,
+    selected,
+    savedTemplate?.id || '',
+    savedTemplate?.name || ''
+  ].join(' ').toLowerCase();
+
+  if (
+    combined.includes('crate_digs') ||
+    combined.includes('crate-digs') ||
+    combined.includes('discovery')
+  ) {
+    return 'crate_digs';
+  }
+
+  if (
+    combined.includes('nashville') ||
+    combined.includes('stream-template-nashville')
+  ) {
+    return 'now_streaming_nashville';
+  }
+
+  if (
+    combined.includes('whats_spinning_today') ||
+    combined.includes('what-s-spinning') ||
+    combined.includes('what’s spinning') ||
+    combined.includes('zombie-kitty-template')
+  ) {
+    return 'whats_spinning_today';
+  }
+
+  return null;
+}
+
+function buildGraphicData(templateId) {
+  const g = generatedDrafts?.graphic || {};
+  const post = state?.brief?.queued_post || {};
+
+  if (templateId === 'crate_digs') {
+    return {
+      artist: g.artist || post.artist || '',
+      song: g.song || post.song || '',
+      genre: g.genre || 'Music Discovery',
+      soundsLike:
+        g.sounds_like ||
+        'KornDog Records • Deep Cuts • Vinyl Therapy',
+      whyDig:
+        g.why_we_dig_it ||
+        post.importance ||
+        'Zombie Kitty says follow the rabbit hole.',
+      rating: String(g.kitty_rating || '8').replace('/10', '')
+    };
+  }
+
+  if (templateId === 'whats_spinning_today') {
+    return {
+      photoUrl: selectedPostPhotoUrl
+    };
+  }
+
+  if (templateId === 'now_streaming_nashville') {
+    return {
+      photoUrl: selectedPostPhotoUrl,
+      title: g.song || post.song || 'Song Title',
+      artist: g.artist || post.artist || 'Artist Name',
+      album:
+        g.album ||
+        post.album ||
+        post.importance ||
+        'Album Name'
+    };
+  }
+
+  return {};
+}
+
+async function buildInstagramCanvas(sourceCanvas) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1350;
+
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const scale = Math.min(
+    canvas.width / sourceCanvas.width,
+    canvas.height / sourceCanvas.height
+  );
+
+  const width = sourceCanvas.width * scale;
+  const height = sourceCanvas.height * scale;
+
+  ctx.drawImage(
+    sourceCanvas,
+    (canvas.width - width) / 2,
+    (canvas.height - height) / 2,
+    width,
+    height
+  );
+
+  return canvas;
+}
+
+async function renderFinishedGraphic() {
+  const status = document.getElementById('finishedGraphicStatus');
+  const preview = document.getElementById('finishedGraphicPreview');
+  const actions = document.getElementById('finishedGraphicActions');
+  const downloadBtn = document.getElementById('downloadGraphicBtn');
+  const instagramBtn =
+    document.getElementById('downloadInstagramGraphicBtn');
+
+  if (!status || !preview || !window.KornGraphicRenderer) return;
+
+  const templateId = resolveGraphicTemplateId();
+
+  if (!templateId) {
+    status.innerHTML = `
+      <div class="error-box">
+        KornOS could not match this post to a finished graphic template yet.
+        Your captions are still ready to copy.
+      </div>`;
+    return;
+  }
+
+  const layout = window.KORN_TEMPLATE_LAYOUTS?.[templateId];
+
+  if (
+    layout?.requiresPhoto &&
+    !selectedPostPhotoUrl
+  ) {
+    status.innerHTML = `
+      <div class="error-box">
+        This graphic needs a photo or album cover first.
+        Tap Start Over, choose the correct workflow, and add the image.
+      </div>`;
+    return;
+  }
+
+  try {
+    const data = buildGraphicData(templateId);
+
+    const canvas = await window.KornGraphicRenderer.render(
+      templateId,
+      data
+    );
+
+    canvas.style.width = '100%';
+    canvas.style.height = 'auto';
+    canvas.style.display = 'block';
+    canvas.style.borderRadius = '12px';
+    canvas.style.background = '#000';
+
+    preview.innerHTML = '';
+    preview.appendChild(canvas);
+    preview.style.display = 'block';
+
+    status.innerHTML = `
+      <div class="approved-banner">
+        ✓ Finished graphic ready
+      </div>`;
+
+    actions.style.display = 'flex';
+
+    const artist =
+      state?.brief?.queued_post?.artist ||
+      generatedDrafts?.graphic?.artist ||
+      'korndog';
+
+    const slug = window.KornGraphicRenderer.safeSlug(artist);
+
+    downloadBtn.onclick = () => {
+      window.KornGraphicRenderer.downloadCanvas(
+        canvas,
+        `korndog-${templateId}-${slug}.png`
+      );
+    };
+
+    if (templateId === 'now_streaming_nashville') {
+      instagramBtn.style.display = 'inline-block';
+
+      instagramBtn.onclick = async () => {
+        const instagramCanvas =
+          await buildInstagramCanvas(canvas);
+
+        window.KornGraphicRenderer.downloadCanvas(
+          instagramCanvas,
+          `korndog-${templateId}-${slug}-instagram.png`
+        );
+      };
+    }
+  } catch (error) {
+    status.innerHTML = `
+      <div class="error-box">
+        Graphic could not be built: ${error.message}
+        <br><br>
+        If the photo came from another website, upload it directly from your
+        phone instead.
+      </div>`;
+  }
+}
+
 async function copyFinishedPost(value, button) {
   try {
     await navigator.clipboard.writeText(value);
@@ -969,37 +1190,40 @@ function renderDrafts() {
   }
 
   if (generatedDrafts.graphic) {
-    const g = generatedDrafts.graphic;
+    html += `
+      <div class="draft-card" style="margin-top:14px;" id="finishedGraphicCard">
+        <h3 style="margin-bottom:4px;">Finished Graphic</h3>
 
-    if (
-      g.selected_asset_url &&
-      g.selected_asset_id === 'discovery_template'
-    ) {
-      html += `
-        <div class="draft-card" style="margin-top:14px;">
-          <h3>Graphic Preview</h3>
-          <div class="gk-poster" id="gkPoster">
-            <img src="${g.selected_asset_url}" alt="Discovery Template">
-            <div class="gk-field" id="gkArtist"></div>
-            <div class="gk-field" id="gkSong"></div>
-            <div class="gk-field" id="gkGenre"></div>
-            <div class="gk-field" id="gkSounds"></div>
-            <div class="gk-field" id="gkRating"></div>
-            <div class="gk-field" id="gkQuote"></div>
+        <p class="asset-picker-note" style="margin-bottom:12px;">
+          KornOS is building the finished image from your selected template.
+        </p>
+
+        <div id="finishedGraphicStatus">
+          <div class="loading">
+            <div class="spinner"></div>
+            Rendering graphic...
           </div>
-        </div>`;
-    } else {
-      html += `
-        <div class="graphic-preview" style="margin-top:14px;">
-          <div class="gp-title">Graphic Notes</div>
-          <div class="gp-field"><b>Artist</b>${g.artist || ''}</div>
-          <div class="gp-field"><b>Song</b>${g.song || ''}</div>
-          <div class="gp-field"><b>Genre</b>${g.genre || ''}</div>
-          <div class="gp-field"><b>Sounds Like</b>${g.sounds_like || ''}</div>
-          <div class="gp-rating">Kitty Rating: ${g.kitty_rating || '?'} / 10</div>
-          <div class="gp-quote">${g.why_we_dig_it || ''}</div>
-        </div>`;
-    }
+        </div>
+
+        <div id="finishedGraphicPreview"
+             style="display:none;margin-top:12px;">
+        </div>
+
+        <div id="finishedGraphicActions"
+             class="action-row"
+             style="display:none;margin-top:14px;">
+          <button class="action-btn"
+                  id="downloadGraphicBtn">
+            Download PNG
+          </button>
+
+          <button class="action-btn secondary"
+                  id="downloadInstagramGraphicBtn"
+                  style="display:none;">
+            Download Instagram PNG
+          </button>
+        </div>
+      </div>`;
   }
 
   if (
@@ -1036,6 +1260,10 @@ function renderDrafts() {
       copyFinishedPost(generatedDrafts[platform], button);
     });
   });
+
+  if (generatedDrafts.graphic) {
+    renderFinishedGraphic();
+  }
 
   document.getElementById('approveBtn')
     ?.addEventListener('click', approveDraft);
