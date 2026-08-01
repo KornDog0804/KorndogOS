@@ -275,6 +275,8 @@ async function loadForDate(dateStr) {
   container.innerHTML = `<div class="loading"><div class="spinner"></div>Loading ${dateStr}...</div>`;
   generatedDrafts = null;
   selectedAssetId = null;
+  selectedPostPhotoUrl = null;
+  selectedPostPhotoName = null;
   createPostOpen = false;
   createPostPrefill = null;
   try {
@@ -314,35 +316,249 @@ const FEATURE_OPTIONS = [
 ];
 
 let createPostOpen = false;
-let createPostPrefill = null; // set when "Use this" is tapped on a suggestion
+let createPostPrefill = null;
+let selectedPostPhotoUrl = null;
+let selectedPostPhotoName = null;
+
+const WORKFLOW_CONFIGS = {
+  joeys_ear: {
+    title: "Joey's Ear",
+    artistLabel: "Artist",
+    songLabel: "Song",
+    notesLabel: "What caught your ear?",
+    notesPlaceholder: "Describe the sound, instrument, production detail, lyric, vocal, or moment that grabbed you.",
+    showArtist: true,
+    showSong: true,
+    photoMode: "none",
+    actionLabel: "Write My Joey's Ear Post"
+  },
+
+  vinyl_therapy: {
+    title: "Vinyl Therapy Wednesday",
+    artistLabel: "Artist",
+    songLabel: "Record or song",
+    notesLabel: "Why does this music matter to you?",
+    notesPlaceholder: "Tell the story, memory, feeling, grief, healing, or personal connection behind the music.",
+    showArtist: true,
+    showSong: true,
+    photoMode: "optional",
+    photoLabel: "Add a record photo if you have one",
+    actionLabel: "Write My Vinyl Therapy Post"
+  },
+
+  korndog_question_of_the_week: {
+    title: "KornDog Question of the Week",
+    artistLabel: "Artist, album, or theme",
+    songLabel: "Optional second detail",
+    notesLabel: "What question do you want to ask?",
+    notesPlaceholder: "Example: If you could own any album ever pressed, what would it be?",
+    showArtist: false,
+    showSong: false,
+    photoMode: "none",
+    actionLabel: "Write My Question Post"
+  },
+
+  for_sale_friday: {
+    title: "For Sale Friday",
+    artistLabel: "Artist",
+    songLabel: "Album",
+    notesLabel: "Sale details",
+    notesPlaceholder: "Include price, condition, pressing or color variant, flaws, shipping details, and link if available.",
+    showArtist: true,
+    showSong: true,
+    photoMode: "optional",
+    photoLabel: "Choose the record photo",
+    actionLabel: "Write My Sales Post"
+  },
+
+  crate_digs: {
+    title: "Zombie Kitty's Crate Digs",
+    artistLabel: "Artist",
+    songLabel: "Song or album",
+    notesLabel: "Why do we dig it?",
+    notesPlaceholder: "Genre, what it sounds like, standout details, and why Zombie Kitty recommends it.",
+    showArtist: true,
+    showSong: true,
+    photoMode: "required",
+    photoLabel: "Choose the album cover",
+    actionLabel: "Build My Crate Digs Post"
+  },
+
+  whats_spinning_today: {
+    title: "What's Spinning Today",
+    artistLabel: "Artist",
+    songLabel: "Album or song",
+    notesLabel: "What are you hearing or feeling?",
+    notesPlaceholder: "Add the listening mood, standout track, pressing details, or why it is spinning today.",
+    showArtist: true,
+    showSong: true,
+    photoMode: "optional",
+    photoLabel: "Choose the album cover or record photo",
+    actionLabel: "Write My Spinning Post"
+  },
+
+  special_announcement: {
+    title: "Special Announcement",
+    artistLabel: "Artist or subject",
+    songLabel: "Song, album, or headline",
+    notesLabel: "What do people need to know?",
+    notesPlaceholder: "Enter the full announcement details.",
+    showArtist: true,
+    showSong: true,
+    photoMode: "optional",
+    photoLabel: "Add a photo if needed",
+    actionLabel: "Write My Announcement"
+  }
+};
+
+function getWorkflowConfig(featureId) {
+  return WORKFLOW_CONFIGS[featureId] || {
+    title: "Create Post",
+    artistLabel: "Artist or subject",
+    songLabel: "Song, album, or detail",
+    notesLabel: "Notes and context",
+    notesPlaceholder: "Tell KornOS what this post should say.",
+    showArtist: true,
+    showSong: true,
+    photoMode: "optional",
+    photoLabel: "Add a photo if needed",
+    actionLabel: "Write My Post"
+  };
+}
 
 function renderCreatePostPanel(r) {
-  const dayAlreadyTaken = r.status === 'ready_from_queue' || r.status === 'no_post_scheduled';
-  const defaultFeatureId = dayAlreadyTaken ? 'special_announcement' : r.feature_id;
+  const dayAlreadyTaken =
+    r.status === 'ready_from_queue' ||
+    r.status === 'no_post_scheduled';
+
+  const defaultFeatureId =
+    createPostPrefill?.feature_id ||
+    (dayAlreadyTaken ? 'special_announcement' : r.feature_id);
+
+  const config = getWorkflowConfig(defaultFeatureId);
+
   const featureOptions = FEATURE_OPTIONS.map(f =>
-    `<option value="${f.id}" ${f.id === defaultFeatureId ? 'selected' : ''}>${f.name}</option>`
+    `<option value="${f.id}" ${f.id === defaultFeatureId ? 'selected' : ''}>
+      ${f.name}
+    </option>`
   ).join('');
+
+  const artistValue = createPostPrefill?.artist || '';
+  const songValue = createPostPrefill?.song || '';
+  const notesValue = createPostPrefill?.importance || '';
 
   return `
     <div class="card">
-      <button class="reasoning-toggle" id="createPostToggle" style="padding:0;">
-        <span class="card-title" style="margin:0;">+ Lock a New Topic for ${r.date}</span>
-        ${dayAlreadyTaken ? '<span class="asset-picker-note" style="margin:0 0 0 8px;">(today already has its main post — this adds an extra one)</span>' : ''}
+      <button class="reasoning-toggle"
+              id="createPostToggle"
+              style="padding:0;">
+        <span class="card-title" style="margin:0;">
+          ${config.title}
+        </span>
+
+        ${dayAlreadyTaken ? `
+          <span class="asset-picker-note"
+                style="margin:0 0 0 8px;">
+            Extra post for today
+          </span>
+        ` : ''}
+
         <span class="chev">${createPostOpen ? '▾' : '▸'}</span>
       </button>
+
       ${createPostOpen ? `
         <div style="margin-top:14px;">
-          <label class="asset-picker-note">Feature</label>
-          <select id="cpFeature" class="date-input" style="width:100%;margin-bottom:10px;">${featureOptions}</select>
-          <label class="asset-picker-note">Artist (optional)</label>
-          <input id="cpArtist" class="date-input" style="width:100%;margin-bottom:10px;" value="${createPostPrefill && createPostPrefill.artist ? createPostPrefill.artist : ''}">
-          <label class="asset-picker-note">Song (optional)</label>
-          <input id="cpSong" class="date-input" style="width:100%;margin-bottom:10px;" value="${createPostPrefill && createPostPrefill.song ? createPostPrefill.song : ''}">
-          <label class="asset-picker-note">Notes / context (for Question of the Week or For Sale Friday, put the actual question or item details here)</label>
-          <textarea id="cpImportance" class="revise-input" style="width:100%;margin-bottom:10px;">${createPostPrefill && createPostPrefill.importance ? createPostPrefill.importance : ''}</textarea>
-          <div class="action-row">
-            <button class="action-btn" id="cpLockBtn">${currentMode === 'preview' ? 'Preview My Post Setup' : 'Lock Topic & Write My Post'}</button>
+
+          <label class="asset-picker-note">
+            What kind of post are you making?
+          </label>
+
+          <select id="cpFeature"
+                  class="date-input"
+                  style="width:100%;margin-bottom:12px;">
+            ${featureOptions}
+          </select>
+
+          <div id="cpArtistWrap"
+               style="display:${config.showArtist ? 'block' : 'none'};">
+            <label class="asset-picker-note"
+                   id="cpArtistLabel">
+              ${config.artistLabel}
+            </label>
+
+            <input id="cpArtist"
+                   class="date-input"
+                   style="width:100%;margin-bottom:10px;"
+                   value="${artistValue}">
           </div>
+
+          <div id="cpSongWrap"
+               style="display:${config.showSong ? 'block' : 'none'};">
+            <label class="asset-picker-note"
+                   id="cpSongLabel">
+              ${config.songLabel}
+            </label>
+
+            <input id="cpSong"
+                   class="date-input"
+                   style="width:100%;margin-bottom:10px;"
+                   value="${songValue}">
+          </div>
+
+          <label class="asset-picker-note"
+                 id="cpNotesLabel">
+            ${config.notesLabel}
+          </label>
+
+          <textarea id="cpImportance"
+                    class="revise-input"
+                    placeholder="${config.notesPlaceholder}"
+                    style="width:100%;margin-bottom:10px;">${notesValue}</textarea>
+
+          <div id="cpPhotoWrap"
+               style="display:${config.photoMode === 'none' ? 'none' : 'block'};margin:12px 0;">
+
+            <label class="asset-picker-note"
+                   id="cpPhotoLabel">
+              ${config.photoLabel || 'Choose a photo'}
+            </label>
+
+            <input id="cpPhoto"
+                   type="file"
+                   accept="image/*"
+                   class="quick-input"
+                   style="padding:9px;">
+
+            <div id="cpPhotoPreview"
+                 style="margin-top:10px;">
+              ${selectedPostPhotoUrl ? `
+                <img src="${selectedPostPhotoUrl}"
+                     alt="Selected post photo"
+                     style="width:100%;max-height:330px;object-fit:contain;border-radius:12px;background:#050008;">
+
+                <div class="asset-picker-note"
+                     style="margin-top:5px;">
+                  ${selectedPostPhotoName || 'Photo selected'}
+                </div>
+              ` : `
+                <div class="asset-picker-note">
+                  ${config.photoMode === 'required'
+                    ? 'A photo is required for this graphic.'
+                    : 'Photo is optional.'}
+                </div>
+              `}
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="action-btn"
+                    id="cpLockBtn">
+              ${currentMode === 'preview'
+                ? 'Preview My Post Setup'
+                : config.actionLabel}
+            </button>
+          </div>
+
           <div id="cpStatus"></div>
         </div>
       ` : ''}
@@ -417,6 +633,77 @@ function renderBooth() {
   document.querySelectorAll('.asset-tile').forEach(tile=>tile.addEventListener('click',()=>{selectedAssetId=selectedAssetId===tile.dataset.assetId?null:tile.dataset.assetId;renderBooth();if(generatedDrafts)renderDrafts();}));
   document.querySelectorAll('[data-use-suggestion]').forEach(btn=>btn.addEventListener('click',()=>{const rec=state.suggestion.recommendations[parseInt(btn.dataset.useSuggestion,10)];createPostPrefill={artist:rec.artist,song:rec.song_or_album,importance:rec.reason};createPostOpen=true;renderBooth();}));
   const toggle=document.getElementById('createPostToggle'); if(toggle)toggle.addEventListener('click',()=>{createPostOpen=!createPostOpen;renderBooth();});
+  const featureSelect = document.getElementById('cpFeature');
+
+  if (featureSelect) {
+    featureSelect.addEventListener('change', () => {
+      const config = getWorkflowConfig(featureSelect.value);
+
+      const artistWrap = document.getElementById('cpArtistWrap');
+      const songWrap = document.getElementById('cpSongWrap');
+      const photoWrap = document.getElementById('cpPhotoWrap');
+
+      document.getElementById('cpArtistLabel').textContent =
+        config.artistLabel;
+
+      document.getElementById('cpSongLabel').textContent =
+        config.songLabel;
+
+      document.getElementById('cpNotesLabel').textContent =
+        config.notesLabel;
+
+      document.getElementById('cpImportance').placeholder =
+        config.notesPlaceholder;
+
+      document.getElementById('cpPhotoLabel').textContent =
+        config.photoLabel || 'Choose a photo';
+
+      artistWrap.style.display =
+        config.showArtist ? 'block' : 'none';
+
+      songWrap.style.display =
+        config.showSong ? 'block' : 'none';
+
+      photoWrap.style.display =
+        config.photoMode === 'none' ? 'none' : 'block';
+
+      const lockButton = document.getElementById('cpLockBtn');
+
+      lockButton.textContent =
+        currentMode === 'preview'
+          ? 'Preview My Post Setup'
+          : config.actionLabel;
+    });
+  }
+
+  const photoInput = document.getElementById('cpPhoto');
+
+  if (photoInput) {
+    photoInput.addEventListener('change', () => {
+      const file = photoInput.files?.[0];
+      if (!file) return;
+
+      if (selectedPostPhotoUrl?.startsWith('blob:')) {
+        URL.revokeObjectURL(selectedPostPhotoUrl);
+      }
+
+      selectedPostPhotoUrl = URL.createObjectURL(file);
+      selectedPostPhotoName = file.name;
+
+      const preview = document.getElementById('cpPhotoPreview');
+
+      preview.innerHTML = `
+        <img src="${selectedPostPhotoUrl}"
+             alt="Selected post photo"
+             style="width:100%;max-height:330px;object-fit:contain;border-radius:12px;background:#050008;">
+
+        <div class="asset-picker-note"
+             style="margin-top:5px;">
+          ${selectedPostPhotoName}
+        </div>`;
+    });
+  }
+
   const lock=document.getElementById('cpLockBtn');if(lock)lock.addEventListener('click',submitLockTopic);
   ['genCaptionBtn','genCaptionSecondary'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',generateCaption)});
   ['genGraphicBtn','genGraphicSecondary'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',generateGraphic)});
@@ -623,6 +910,21 @@ function renderDrafts() {
   if (!area || !generatedDrafts) return;
 
   let html = '';
+
+  if (selectedPostPhotoUrl) {
+    html += `
+      <div class="draft-card" style="margin-bottom:14px;">
+        <h3>Photo for This Post</h3>
+
+        <img src="${selectedPostPhotoUrl}"
+             alt="Selected post photo"
+             style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#050008;">
+
+        <p class="asset-picker-note" style="margin-top:8px;">
+          Attach this photo when you paste the caption into Facebook or Instagram.
+        </p>
+      </div>`;
+  }
 
   if (generatedDrafts.facebook) {
     html += `
@@ -1064,10 +1366,26 @@ const TEMPLATE_LIBRARY = [
 ];
 
 const TEXT_FIRST_WORKFLOWS = [
-  ['Joey’s Ear','Personal listening-detail post. Caption-first, no graphic required.'],
-  ['Vinyl Therapy Wednesday','Story and emotional connection to music. Caption-first.'],
-  ['KornDog Question of the Week','Community question post. Text-first unless a graphic is later built.'],
-  ['For Sale Friday','Record photo plus sales copy. The dedicated graphic template is not finished yet.']
+  {
+    featureId:'joeys_ear',
+    name:'Joey’s Ear',
+    note:'Tell KornOS what caught your ear and it will write the finished post.'
+  },
+  {
+    featureId:'vinyl_therapy',
+    name:'Vinyl Therapy Wednesday',
+    note:'Tell the story or emotion behind the music. A photo is optional.'
+  },
+  {
+    featureId:'korndog_question_of_the_week',
+    name:'KornDog Question of the Week',
+    note:'Enter the question and KornOS will build the community post.'
+  },
+  {
+    featureId:'for_sale_friday',
+    name:'For Sale Friday',
+    note:'Add the record details, price, condition, and optional photo.'
+  }
 ];
 
 function renderTemplates(){
@@ -1077,11 +1395,13 @@ function renderTemplates(){
     <div class="vault-section">
       <div class="vault-heading">Text-First Workflows</div>
       <div class="text-workflow-grid">
-        ${TEXT_FIRST_WORKFLOWS.map(([name,note])=>`
-          <div class="text-workflow-card">
-            <div class="text-workflow-name">${name}</div>
-            <div class="text-workflow-note">${note}</div>
-          </div>
+        ${TEXT_FIRST_WORKFLOWS.map(workflow=>`
+          <button class="text-workflow-card"
+                  data-workflow-id="${workflow.featureId}"
+                  style="text-align:left;color:var(--white);cursor:pointer;">
+            <div class="text-workflow-name">${workflow.name}</div>
+            <div class="text-workflow-note">${workflow.note}</div>
+          </button>
         `).join('')}
       </div>
     </div>`;
@@ -1104,6 +1424,29 @@ function renderTemplates(){
   `).join('');
 
   root.innerHTML = textFirst + visualSections;
+
+  root.querySelectorAll('[data-workflow-id]').forEach(card => {
+    card.addEventListener('click', () => {
+      createPostPrefill = {
+        feature_id: card.dataset.workflowId
+      };
+
+      createPostOpen = true;
+      selectedPostPhotoUrl = null;
+      selectedPostPhotoName = null;
+
+      switchView('today');
+      renderBooth();
+
+      setTimeout(() => {
+        document.getElementById('createPanelWrap')
+          ?.scrollIntoView({
+            behavior:'smooth',
+            block:'start'
+          });
+      }, 100);
+    });
+  });
 
   root.querySelectorAll('[data-template-id]').forEach(el=>{
     el.addEventListener('click',()=>{
