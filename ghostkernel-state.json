@@ -3,10 +3,10 @@
     "name": "GhostKernel Bridge State",
     "schema_version": "1.0",
     "description": "Sanitized listening intelligence exported from GhostKernel for KornOS suggestions. Never auto-publishes.",
-    "last_updated": "2026-08-01T06:45:15.343Z"
+    "last_updated": "2026-08-02T03:26:14.775Z"
   },
   "source": "ghostkernel",
-  "generated_at": "2026-08-01T06:45:14.182Z",
+  "generated_at": "2026-08-02T03:26:13.970Z",
   "ghost_brain": {
     "headline": "This is your late-night sound",
     "subtext": "You reach for Sleep Token more than anything else after dark.",
@@ -51,78 +51,57 @@
   },
   "recently_haunted": [
     {
-      "artist": "Fuel",
-      "title": "Hemorrhage (In My Hands)",
+      "artist": "pupsies",
+      "title": "misery.",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
     },
     {
-      "artist": "Live",
-      "title": "Lightning Crashes",
+      "artist": "Mitski",
+      "title": "Your Best American Girl",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
     },
     {
-      "artist": "Rob Thomas",
-      "title": "Someday",
+      "artist": "Bush",
+      "title": "Comedown",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
     },
     {
-      "artist": "Stone Temple Pilots",
-      "title": "Interstate Love Song",
+      "artist": "It Doesn't Matter",
+      "title": "It Doesn't Matter",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
     },
     {
-      "artist": "Hootie & The Blowfish",
-      "title": "Hold My Hand",
+      "artist": "Green Day",
+      "title": "When I Come Around",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
     },
     {
-      "artist": "Tonic",
-      "title": "If You Could Only See",
+      "artist": "Audioslave",
+      "title": "Like a Stone",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
     },
     {
-      "artist": "Santana",
-      "title": "Smooth (feat. Rob Thomas)",
+      "artist": "Radiohead",
+      "title": "Creep",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
     },
     {
-      "artist": "Train",
-      "title": "Drops of Jupiter (Tell Me)",
-      "played_at": null,
-      "play_count": 0,
-      "completion_percent": 0
-    },
-    {
-      "artist": "Collective Soul",
-      "title": "Shine",
-      "played_at": null,
-      "play_count": 0,
-      "completion_percent": 0
-    },
-    {
-      "artist": "Counting Crows",
-      "title": "Mr. Jones",
-      "played_at": null,
-      "play_count": 0,
-      "completion_percent": 0
-    },
-    {
-      "artist": "Oasis",
-      "title": "Wonderwall",
+      "artist": "Alice In Chains",
+      "title": "Nutshell",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
