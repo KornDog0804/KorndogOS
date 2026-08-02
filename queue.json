@@ -97,6 +97,22 @@
       "importance": null,
       "focus_points": null,
       "tone": null
+    },
+    {
+      "id": "q-2026-08-02-whats_spinning_today-post",
+      "feature_id": "whats_spinning_today",
+      "feature_name": "What's Spinning Today",
+      "target_day": "sunday",
+      "publish_date": "2026-08-02",
+      "status": "locked_not_yet_published",
+      "created_at": "2026-08-02T03:27:48.716Z",
+      "updated_at": "2026-08-02T03:27:48.716Z",
+      "created_by": "joey",
+      "artist": null,
+      "song": null,
+      "importance": null,
+      "focus_points": null,
+      "tone": null
     }
   ]
 }
