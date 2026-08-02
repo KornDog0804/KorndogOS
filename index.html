@@ -180,6 +180,24 @@
   .brain-empty { background:#0D0614;border:1px solid var(--border);border-radius:13px;padding:16px;color:var(--gray);line-height:1.45; }
   .brain-action { width:100%;margin-top:9px;padding:11px;border-radius:10px; }
 
+
+  .brain-clickable {
+    cursor:pointer;
+    transition:transform .16s ease, border-color .16s ease, background .16s ease;
+  }
+
+  .brain-clickable:hover,
+  .brain-clickable:focus {
+    transform:translateY(-2px);
+    border-color:var(--lime-dim);
+    background:rgba(127,212,26,.055);
+    outline:none;
+  }
+
+  .brain-clickable:active {
+    transform:translateY(0);
+  }
+
 </style>
 </head>
 <body>
@@ -321,6 +339,45 @@ let createPostOpen = false;
 let createPostPrefill = null;
 let selectedPostPhotoUrl = null;
 let selectedPostPhotoName = null;
+
+
+const KORNDOG_EXTERNAL_TOOLS = {
+  spotlight: {
+    name: "KornDog Spotlight",
+    url: "https://korndogrecords.com/korndog-spotlight.html"
+  },
+  dealHunter: {
+    name: "KornDog Deal Hunter",
+    url: "https://korndogdealhunter.netlify.app/"
+  },
+  spinning: {
+    name: "What's Spinning Today Generator",
+    url: "https://korndogrecords.com/korndog-spinning-generator.html"
+  }
+};
+
+function buildExternalToolUrl(toolKey, values = {}) {
+  const tool = KORNDOG_EXTERNAL_TOOLS[toolKey];
+
+  if (!tool) {
+    throw new Error(`Unknown KornDog tool: ${toolKey}`);
+  }
+
+  const url = new URL(tool.url);
+
+  Object.entries(values).forEach(([key, value]) => {
+    if (value !== null && value !== undefined && String(value).trim()) {
+      url.searchParams.set(key, String(value).trim());
+    }
+  });
+
+  url.searchParams.set("from", "kornos");
+  return url.toString();
+}
+
+function openExternalTool(toolKey, values = {}) {
+  window.open(buildExternalToolUrl(toolKey, values), "_blank", "noopener");
+}
 
 const WORKFLOW_CONFIGS = {
   joeys_ear: {
@@ -559,7 +616,18 @@ function renderCreatePostPanel(r) {
                 ? 'Preview My Post Setup'
                 : config.actionLabel}
             </button>
+
+            <button class="action-btn secondary"
+                    id="cpOpenGeneratorBtn"
+                    type="button">
+              Open Finished Generator
+            </button>
           </div>
+
+          <p class="asset-picker-note"
+             style="margin-top:10px;line-height:1.45;">
+            KornOS tracks the post. The finished generator builds the downloadable artwork and captions.
+          </p>
 
           <div id="cpStatus"></div>
         </div>
@@ -706,7 +774,48 @@ function renderBooth() {
     });
   }
 
-  const lock=document.getElementById('cpLockBtn');if(lock)lock.addEventListener('click',submitLockTopic);
+  const lock = document.getElementById('cpLockBtn');
+  if (lock) {
+    lock.addEventListener('click', submitLockTopic);
+  }
+
+  const generatorButton =
+    document.getElementById('cpOpenGeneratorBtn');
+
+  if (generatorButton) {
+    generatorButton.addEventListener('click', () => {
+      const featureId =
+        document.getElementById('cpFeature')?.value ||
+        state?.brief?.feature_id ||
+        'special_announcement';
+
+      const artist =
+        document.getElementById('cpArtist')?.value.trim() || '';
+
+      const song =
+        document.getElementById('cpSong')?.value.trim() || '';
+
+      const notes =
+        document.getElementById('cpImportance')?.value.trim() || '';
+
+      if (featureId === 'whats_spinning_today') {
+        openExternalTool('spinning', {
+          artist,
+          title: song,
+          album: song,
+          notes
+        });
+        return;
+      }
+
+      openExternalTool('spotlight', {
+        workflow: featureId,
+        artist,
+        title: song,
+        notes
+      });
+    });
+  }
   ['genCaptionBtn','genCaptionSecondary'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',generateCaption)});
   ['genGraphicBtn','genGraphicSecondary'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',generateGraphic)});
   if(generatedDrafts) renderDrafts();
@@ -837,9 +946,81 @@ async function submitLockTopic() {
     }
 
   } catch (err) {
+    const message = String(err?.message || err);
+
+    if (
+      message.includes('active entry already exists') ||
+      message.includes('already exists')
+    ) {
+      statusEl.innerHTML = `
+        <div class="approved-banner"
+             style="border-color:var(--lime-dim);">
+          <div style="font-size:18px;font-weight:800;margin-bottom:8px;">
+            This post is already saved.
+          </div>
+
+          <p style="margin:0 0 12px;color:var(--gray);line-height:1.45;">
+            KornOS found the existing post instead of creating another copy.
+          </p>
+
+          <div class="action-row">
+            <button class="action-btn"
+                    id="continueExistingPostBtn">
+              Continue Existing Post
+            </button>
+
+            <button class="action-btn secondary"
+                    id="openExistingGeneratorBtn">
+              Open Finished Generator
+            </button>
+          </div>
+        </div>`;
+
+      document.getElementById('continueExistingPostBtn')
+        ?.addEventListener('click', () => {
+          createPostOpen = false;
+          createPostPrefill = null;
+          loadForDate(state.brief.date);
+        });
+
+      document.getElementById('openExistingGeneratorBtn')
+        ?.addEventListener('click', () => {
+          const featureId =
+            document.getElementById('cpFeature')?.value ||
+            'whats_spinning_today';
+
+          const artist =
+            document.getElementById('cpArtist')?.value.trim() || '';
+
+          const song =
+            document.getElementById('cpSong')?.value.trim() || '';
+
+          const notes =
+            document.getElementById('cpImportance')?.value.trim() || '';
+
+          if (featureId === 'whats_spinning_today') {
+            openExternalTool('spinning', {
+              artist,
+              title: song,
+              album: song,
+              notes
+            });
+          } else {
+            openExternalTool('spotlight', {
+              workflow: featureId,
+              artist,
+              title: song,
+              notes
+            });
+          }
+        });
+
+      return;
+    }
+
     statusEl.innerHTML = `
       <div class="error-box">
-        Could not prepare the post: ${err.message}
+        Could not prepare the post: ${message}
       </div>`;
   }
 }
@@ -1692,6 +1873,52 @@ function renderTemplates(){
   });
 }
 
+
+function launchBrainWorkflow(item, featureId = 'whats_spinning_today') {
+  const title = item?.title || '';
+  const sub = item?.sub || '';
+
+  let artist = '';
+  let song = '';
+  let importance = sub;
+
+  if (title.includes(' — ')) {
+    const parts = title.split(' — ');
+    artist = parts.shift().trim();
+    song = parts.join(' — ').trim();
+  } else {
+    artist = title.trim();
+  }
+
+  createPostPrefill = {
+    feature_id: featureId,
+    artist,
+    song,
+    importance
+  };
+
+  createPostOpen = true;
+  selectedPostPhotoUrl = null;
+  selectedPostPhotoName = null;
+
+  switchView('today');
+  renderBooth();
+
+  setTimeout(() => {
+    document.getElementById('createPostToggle')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 80);
+}
+
+function openBrainDealSearch(item) {
+  const title = item?.title || '';
+  const sub = item?.sub || '';
+
+  openExternalTool('dealHunter', {
+    q: [title, sub].filter(Boolean).join(' ')
+  });
+}
+
 function normalizeBrainItems(items){
   if(!Array.isArray(items)) return [];
 
@@ -1784,10 +2011,23 @@ function renderGhostBrain(){
     ${recent.length ? `
       <div class="vault-heading">Recently Haunted</div>
       <div class="brain-list">
-        ${recent.slice(0,8).map(item=>`
-          <div class="brain-item">
+        ${recent.slice(0,8).map((item,index)=>`
+          <div class="brain-item brain-clickable"
+               role="button"
+               tabindex="0"
+               data-recent-item="${index}">
             <div class="brain-item-title">${item.title}</div>
             ${item.sub ? `<div class="brain-item-sub">${item.sub}</div>` : ''}
+            <div class="action-row" style="margin-top:9px;">
+              <button class="action-btn brain-action"
+                      data-recent-post="${index}">
+                Make a Post
+              </button>
+              <button class="action-btn secondary brain-action"
+                      data-recent-deal="${index}">
+                Find This Record
+              </button>
+            </div>
           </div>
         `).join('')}
       </div>
@@ -1796,10 +2036,23 @@ function renderGhostBrain(){
     ${topArtists.length ? `
       <div class="vault-heading" style="margin-top:18px;">Top Artists</div>
       <div class="brain-list">
-        ${topArtists.slice(0,8).map(item=>`
-          <div class="brain-item">
+        ${topArtists.slice(0,8).map((item,index)=>`
+          <div class="brain-item brain-clickable"
+               role="button"
+               tabindex="0"
+               data-artist-item="${index}">
             <div class="brain-item-title">${item.title}</div>
             ${item.sub ? `<div class="brain-item-sub">${item.sub}</div>` : ''}
+            <div class="action-row" style="margin-top:9px;">
+              <button class="action-btn brain-action"
+                      data-artist-post="${index}">
+                Create Artist Post
+              </button>
+              <button class="action-btn secondary brain-action"
+                      data-artist-deal="${index}">
+                Search Deals
+              </button>
+            </div>
           </div>
         `).join('')}
       </div>
@@ -1809,10 +2062,24 @@ function renderGhostBrain(){
       <div class="vault-heading" style="margin-top:18px;">Post Ideas</div>
       <div class="brain-list">
         ${suggestions.slice(0,6).map((item,index)=>`
-          <div class="brain-item">
+          <div class="brain-item brain-clickable"
+               role="button"
+               tabindex="0"
+               data-suggestion-item="${index}">
             <div class="brain-item-title">${item.title}</div>
             ${item.sub ? `<div class="brain-item-sub">${item.sub}</div>` : ''}
-            <button class="action-btn brain-action" data-brain-topic="${index}">Copy Topic</button>
+
+            <div class="action-row" style="margin-top:9px;">
+              <button class="action-btn brain-action"
+                      data-suggestion-post="${index}">
+                Build This Post
+              </button>
+
+              <button class="action-btn secondary brain-action"
+                      data-brain-topic="${index}">
+                Copy Topic
+              </button>
+            </div>
           </div>
         `).join('')}
       </div>
@@ -1823,6 +2090,84 @@ function renderGhostBrain(){
       </div>
     `}
   `;
+
+
+  root.querySelectorAll('[data-recent-post]').forEach(button => {
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      launchBrainWorkflow(
+        recent[Number(button.dataset.recentPost)],
+        'whats_spinning_today'
+      );
+    });
+  });
+
+  root.querySelectorAll('[data-recent-deal]').forEach(button => {
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      openBrainDealSearch(
+        recent[Number(button.dataset.recentDeal)]
+      );
+    });
+  });
+
+  root.querySelectorAll('[data-artist-post]').forEach(button => {
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      launchBrainWorkflow(
+        topArtists[Number(button.dataset.artistPost)],
+        'joeys_ear'
+      );
+    });
+  });
+
+  root.querySelectorAll('[data-artist-deal]').forEach(button => {
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      openBrainDealSearch(
+        topArtists[Number(button.dataset.artistDeal)]
+      );
+    });
+  });
+
+  root.querySelectorAll('[data-suggestion-post]').forEach(button => {
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      launchBrainWorkflow(
+        suggestions[Number(button.dataset.suggestionPost)],
+        'special_announcement'
+      );
+    });
+  });
+
+  root.querySelectorAll('[data-recent-item]').forEach(card => {
+    card.addEventListener('click', () => {
+      launchBrainWorkflow(
+        recent[Number(card.dataset.recentItem)],
+        'whats_spinning_today'
+      );
+    });
+  });
+
+  root.querySelectorAll('[data-artist-item]').forEach(card => {
+    card.addEventListener('click', () => {
+      launchBrainWorkflow(
+        topArtists[Number(card.dataset.artistItem)],
+        'joeys_ear'
+      );
+    });
+  });
+
+  root.querySelectorAll('[data-suggestion-item]').forEach(card => {
+    card.addEventListener('click', event => {
+      if (event.target.closest('button')) return;
+
+      launchBrainWorkflow(
+        suggestions[Number(card.dataset.suggestionItem)],
+        'special_announcement'
+      );
+    });
+  });
 
   root.querySelectorAll('[data-brain-topic]').forEach(button=>{
     button.addEventListener('click',()=>{
@@ -1838,6 +2183,9 @@ function renderTools(){
 
   const tools=[
     ['🌐','KornDog Website','https://korndogrecords.com','Store, radio, and discovery'],
+    ['🎙️','KornDog Spotlight','https://korndogrecords.com/korndog-spotlight.html','Creative studio and post workflows'],
+    ['🎵',"What's Spinning Generator",'https://korndogrecords.com/korndog-spinning-generator.html','Finished graphics and ready-to-post captions'],
+    ['💸','KornDog Deal Hunter','https://korndogdealhunter.netlify.app/','Research records, prices, and opportunities'],
     ['💿','Discogs','https://www.discogs.com/user/korndog0804','Inventory and orders'],
     ['🎥','Whatnot','https://www.whatnot.com/user/korndog0804','Shows and live selling'],
     ['👕','Fourthwall','https://korndog-shop.fourthwall.com/','Merch shop'],
