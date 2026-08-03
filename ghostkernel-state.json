@@ -3,46 +3,53 @@
     "name": "GhostKernel Bridge State",
     "schema_version": "1.0",
     "description": "Sanitized listening intelligence exported from GhostKernel for KornOS suggestions. Never auto-publishes.",
-    "last_updated": "2026-08-02T03:26:14.775Z"
+    "last_updated": "2026-08-03T13:24:38.786Z"
   },
   "source": "ghostkernel",
-  "generated_at": "2026-08-02T03:26:13.970Z",
+  "generated_at": "2026-08-03T13:24:38.209Z",
   "ghost_brain": {
-    "headline": "This is your late-night sound",
-    "subtext": "You reach for Sleep Token more than anything else after dark.",
-    "action_label": "Play",
+    "headline": "Every time you play Chevelle, Linkin Park follows",
+    "subtext": "You started with Chevelle. Ghost Brain followed the pattern through Linkin Park, Taproot, TapRoot.",
+    "action_label": "Start Rabbit Hole",
     "seed_songs": [
       {
-        "artist": "Sleep Token",
-        "title": "Give",
+        "artist": "Chevelle",
+        "title": "Sleep Apnea",
         "played_at": null,
         "play_count": 0,
         "completion_percent": 0
       },
       {
-        "artist": "Sleep Token",
-        "title": "Caramel",
+        "artist": "Chevelle",
+        "title": "Highland's Apparition",
         "played_at": null,
         "play_count": 0,
         "completion_percent": 0
       },
       {
-        "artist": "Sleep Token",
-        "title": "Emergence",
+        "artist": "Chevelle",
+        "title": "Letter from a Thief",
         "played_at": null,
         "play_count": 0,
         "completion_percent": 0
       },
       {
-        "artist": "Sleep Token",
-        "title": "Gods",
+        "artist": "Linkin Park",
+        "title": "One Step Closer",
         "played_at": null,
         "play_count": 0,
         "completion_percent": 0
       },
       {
-        "artist": "Sleep Token",
-        "title": "Dark Signs",
+        "artist": "Linkin Park",
+        "title": "Leave Out All The Rest",
+        "played_at": null,
+        "play_count": 0,
+        "completion_percent": 0
+      },
+      {
+        "artist": "Taproot",
+        "title": "Calling",
         "played_at": null,
         "play_count": 0,
         "completion_percent": 0
@@ -51,57 +58,78 @@
   },
   "recently_haunted": [
     {
-      "artist": "pupsies",
-      "title": "misery.",
+      "artist": "Seether",
+      "title": "Failure",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
     },
     {
-      "artist": "Mitski",
-      "title": "Your Best American Girl",
+      "artist": "Linkin Park",
+      "title": "Lying from You",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
     },
     {
-      "artist": "Bush",
-      "title": "Comedown",
+      "artist": "Chevelle",
+      "title": "Saferwaters",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
     },
     {
-      "artist": "It Doesn't Matter",
-      "title": "It Doesn't Matter",
+      "artist": "Hoobastank",
+      "title": "Crawling In The Dark",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
     },
     {
-      "artist": "Green Day",
-      "title": "When I Come Around",
+      "artist": "Foo Fighters",
+      "title": "Everlong",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
     },
     {
-      "artist": "Audioslave",
-      "title": "Like a Stone",
+      "artist": "Korn",
+      "title": "Falling Away From Me",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
     },
     {
-      "artist": "Radiohead",
-      "title": "Creep",
+      "artist": "Flyleaf",
+      "title": "All Around Me",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
     },
     {
-      "artist": "Alice In Chains",
-      "title": "Nutshell",
+      "artist": "never easy",
+      "title": "perfect hell",
+      "played_at": null,
+      "play_count": 0,
+      "completion_percent": 0
+    },
+    {
+      "artist": "Paramore",
+      "title": "Decode",
+      "played_at": null,
+      "play_count": 0,
+      "completion_percent": 0
+    },
+    {
+      "artist": "Thirty Seconds To Mars",
+      "title": "The Kill",
+      "played_at": null,
+      "play_count": 0,
+      "completion_percent": 0
+    },
+    {
+      "artist": "Chevelle",
+      "title": "The Clincher",
       "played_at": null,
       "play_count": 0,
       "completion_percent": 0
@@ -122,38 +150,38 @@
     },
     {
       "name": "Chevelle",
-      "play_count": 38
+      "play_count": 51
     },
     {
       "name": "SCATTERBRAIN",
-      "play_count": 37
+      "play_count": 40
     },
     {
       "name": "Linkin Park",
-      "play_count": 28
+      "play_count": 30
+    },
+    {
+      "name": "Taproot",
+      "play_count": 22
     },
     {
       "name": "Bad Omens",
       "play_count": 22
     },
     {
-      "name": "Taproot",
-      "play_count": 21
-    },
-    {
       "name": "Light The Torch",
       "play_count": 21
     },
     {
-      "name": "Sevendust",
-      "play_count": 18
+      "name": "Breaking Benjamin",
+      "play_count": 21
     }
   ],
   "suggested_topics": [
     {
-      "artist": "Sleep Token",
-      "title": "Give",
-      "reason": "You reach for Sleep Token more than anything else after dark.",
+      "artist": "Chevelle",
+      "title": "Sleep Apnea",
+      "reason": "You started with Chevelle. Ghost Brain followed the pattern through Linkin Park, Taproot, TapRoot.",
       "best_for": [
         "whats_spinning_today",
         "joeys_ear",
@@ -161,9 +189,9 @@
       ]
     },
     {
-      "artist": "Sleep Token",
-      "title": "Caramel",
-      "reason": "You reach for Sleep Token more than anything else after dark.",
+      "artist": "Chevelle",
+      "title": "Highland's Apparition",
+      "reason": "You started with Chevelle. Ghost Brain followed the pattern through Linkin Park, Taproot, TapRoot.",
       "best_for": [
         "whats_spinning_today",
         "joeys_ear",
@@ -171,9 +199,9 @@
       ]
     },
     {
-      "artist": "Sleep Token",
-      "title": "Emergence",
-      "reason": "You reach for Sleep Token more than anything else after dark.",
+      "artist": "Chevelle",
+      "title": "Letter from a Thief",
+      "reason": "You started with Chevelle. Ghost Brain followed the pattern through Linkin Park, Taproot, TapRoot.",
       "best_for": [
         "whats_spinning_today",
         "joeys_ear",
@@ -181,9 +209,9 @@
       ]
     },
     {
-      "artist": "Sleep Token",
-      "title": "Gods",
-      "reason": "You reach for Sleep Token more than anything else after dark.",
+      "artist": "Linkin Park",
+      "title": "One Step Closer",
+      "reason": "You started with Chevelle. Ghost Brain followed the pattern through Linkin Park, Taproot, TapRoot.",
       "best_for": [
         "whats_spinning_today",
         "joeys_ear",
@@ -191,9 +219,19 @@
       ]
     },
     {
-      "artist": "Sleep Token",
-      "title": "Dark Signs",
-      "reason": "You reach for Sleep Token more than anything else after dark.",
+      "artist": "Linkin Park",
+      "title": "Leave Out All The Rest",
+      "reason": "You started with Chevelle. Ghost Brain followed the pattern through Linkin Park, Taproot, TapRoot.",
+      "best_for": [
+        "whats_spinning_today",
+        "joeys_ear",
+        "crate_digs"
+      ]
+    },
+    {
+      "artist": "Taproot",
+      "title": "Calling",
+      "reason": "You started with Chevelle. Ghost Brain followed the pattern through Linkin Park, Taproot, TapRoot.",
       "best_for": [
         "whats_spinning_today",
         "joeys_ear",
